@@ -18,4 +18,4 @@ export const INSTAGRAM_URL = 'https://www.instagram.com/whas.up.ahead/';
  * The tip jar (Buy Me a Coffee). Empty hides every coffee link. A tip jar is allowed under Open-Meteo's free,
  * non-commercial plan; never shown in Follow mode.
  */
-export const COFFEE_URL = '';
+export const COFFEE_URL = 'https://buymeacoffee.com/codingwithchad';
