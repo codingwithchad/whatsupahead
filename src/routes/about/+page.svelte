@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CoffeeLine from '../../lib/CoffeeLine.svelte';
 	import { APP_NAME, COVERAGE, REPO_URL, TAGLINE } from '../../lib/brand';
 </script>
 
@@ -141,4 +142,5 @@
 		>. Found a dead camera or a mistake?
 		<a href="{REPO_URL}/issues/new/choose" target="_blank" rel="noopener">Tell us</a>.
 	</p>
+	<CoffeeLine />
 </main>

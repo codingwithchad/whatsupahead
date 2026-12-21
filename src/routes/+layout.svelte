@@ -4,7 +4,15 @@
 	import { track, trackView } from '../lib/track';
 	import favicon from '../lib/assets/favicon.svg';
 	import '../app.css';
-	import { APP_NAME, FACEBOOK_URL, INSTAGRAM_URL, REPO_URL, TAGLINE, WHERE } from '../lib/brand';
+	import {
+		APP_NAME,
+		COFFEE_URL,
+		FACEBOOK_URL,
+		INSTAGRAM_URL,
+		REPO_URL,
+		TAGLINE,
+		WHERE
+	} from '../lib/brand';
 	import OfflineBanner from '../lib/OfflineBanner.svelte';
 	import { breadcrumbData, jsonLd, websiteData } from '../lib/seo';
 	import type { LayoutProps } from './$types';
@@ -75,6 +83,12 @@
 			>Instagram</a
 		>
 		<a href={REPO_URL} target="_blank" rel="noopener">Open source</a>
+		<!-- Not on drive pages: Follow mode is read in a moving car. -->
+		{#if COFFEE_URL && page.url.pathname !== '/trip'}
+			<a href={COFFEE_URL} target="_blank" rel="noopener" onclick={() => track('coffee')}
+				>Buy us a coffee</a
+			>
+		{/if}
 	</nav>
 	<p>
 		Independent project, not affiliated with any transportation department or agency. Check official

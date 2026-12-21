@@ -11,6 +11,7 @@
 	import { timeZoneAt } from '../../../lib/regions';
 	import { track } from '../../../lib/track';
 	import FollowLine from '../../../lib/FollowLine.svelte';
+	import CoffeeLine from '../../../lib/CoffeeLine.svelte';
 	import { NEED_TONE, passAnswer, VEHICLES } from '../../../lib/vehicle';
 	import { passVerdict } from '../../../lib/verdict';
 	import VerdictCard from '../../../lib/VerdictCard.svelte';
@@ -220,6 +221,7 @@
 	{/await}
 
 	<FollowLine />
+	<CoffeeLine />
 
 	{#if road}
 		<nav class="radius way" aria-label="Which way you're going">

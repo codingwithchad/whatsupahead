@@ -14,3 +14,8 @@ export const WHERE = `For ${COVERAGE}.`;
 export const REPO_URL = 'https://github.com/codingwithchad/whatsupahead';
 export const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61595524337129';
 export const INSTAGRAM_URL = 'https://www.instagram.com/whas.up.ahead/';
+/**
+ * The tip jar (Buy Me a Coffee). Empty hides every coffee link. A tip jar is allowed under Open-Meteo's free,
+ * non-commercial plan; never shown in Follow mode.
+ */
+export const COFFEE_URL = '';

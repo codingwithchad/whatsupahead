@@ -67,6 +67,7 @@
 		'use-location': 'Use my location',
 		'follow-facebook': 'Follow on Facebook',
 		'follow-instagram': 'Follow on Instagram',
+		coffee: 'Buy us a coffee',
 		share: 'Share (tapped)',
 		'share-sent': 'Shared from the phone menu',
 		'share-copy': 'Copied a link',
