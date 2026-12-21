@@ -149,6 +149,34 @@ describe('driveVerdict', () => {
 		expect(driveVerdict(drive({ avoided })).level).toBe('ready');
 	});
 
+	it('says watch for ice below freezing on a drive with no pass, even with no rain lately', () => {
+		const town = (label: string, tempF: number, kind: StopWeather['kind'] = 'end') =>
+			stop({ kind, label, tempF, phrase: 'Mostly cloudy' });
+		const v = driveVerdict(
+			drive({
+				passes: [],
+				weather: [town('Snohomish', 33, 'start'), town('Lake Stevens', 31)],
+				now: Date.UTC(2026, 11, 21, 15)
+			})
+		);
+		expect(v.level).toBe('ready');
+		expect(v.title).toBe('Go prepared');
+		expect(v.sentence).toBe(
+			'31°F at Lake Stevens around 7:10 PM: watch for ice, above all on bridges and in shade.'
+		);
+		expect(v.facts.map((f) => f.text)).toContain('31°F at Lake Stevens: watch for ice');
+		// Above freezing everywhere: still fine.
+		expect(driveVerdict(drive({ passes: [], weather: [town('Lake Stevens', 36)] })).level).toBe(
+			'go'
+		);
+		// A reported pass at 25°F is left to its own report; ice already said isn't said twice.
+		expect(driveVerdict(drive({ weather: [stop({ tempF: 25 })] })).level).toBe('go');
+		const icy = driveVerdict(
+			drive({ weather: [stop({ hazard: 2, hazards: ['Ice possible'], tempF: 30 })] })
+		);
+		expect(icy.sentence).toBe('Ice possible expected at Stevens Pass around 7:10 PM.');
+	});
+
 	it('says which passes have no report yet', () => {
 		const offSeason = [
 			{ name: 'Stevens Pass', report: report('off-season', 'No report yet'), heading: 90 }

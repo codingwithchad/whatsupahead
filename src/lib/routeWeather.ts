@@ -254,8 +254,13 @@ export function headline(stops: StopWeather[]): string {
 	);
 	if (!worst || worst.hazard < 2) {
 		const snowy = stops.find((s) => s.precip === 'snow' || s.precip === 'ice');
-		return snowy
-			? `${snowy.phrase || 'Snow'} possible at ${snowy.label} when you get there.`
+		if (snowy) return `${snowy.phrase || 'Snow'} possible at ${snowy.label} when you get there.`;
+		// Below freezing is ice on any road still wet from yesterday, so not "no trouble".
+		const cold = stops
+			.filter((s) => s.tempF !== null && s.tempF <= 32)
+			.sort((a, b) => (a.tempF ?? 0) - (b.tempF ?? 0))[0];
+		return cold
+			? `${cold.tempF}°F at ${cold.label} when you get there: watch for ice.`
 			: 'No weather trouble expected on the way.';
 	}
 	return `${worst.hazards[0] ?? worst.phrase} expected at ${worst.label} when you get there.`;

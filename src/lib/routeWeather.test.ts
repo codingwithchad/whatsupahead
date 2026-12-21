@@ -112,6 +112,9 @@ describe('weather sources', () => {
 			'Heavy snow expected at Snoqualmie Pass when you get there.'
 		);
 		expect(headline([calm])).toBe('No weather trouble expected on the way.');
+		expect(headline([calm, { ...calm, label: 'Lake Stevens', tempF: 31 }])).toBe(
+			'31°F at Lake Stevens when you get there: watch for ice.'
+		);
 	});
 });
 

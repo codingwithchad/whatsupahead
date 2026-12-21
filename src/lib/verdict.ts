@@ -258,6 +258,32 @@ export function driveVerdict(d: DriveInput): Verdict {
 		}
 	}
 
+	// Below freezing on the way, with nothing else saying ice: not "Looks good". Ice "possible" above needs rain in the
+	// last three hours, but a road wet or slushy from yesterday freezes overnight too (Snohomish to Lake Stevens, a
+	// December morning: "Looks good", icy roads). A pass with its own report is left to that report.
+	const iceSaid =
+		facts.some((f) => f.icon === 'ice') || reasons.some((r) => /\bice\b|freez/i.test(r));
+	const freezing = d.weather
+		?.filter(
+			(s) =>
+				s.tempF !== null &&
+				s.tempF <= FREEZING_F &&
+				!reported.some((p) => s.kind === 'pass' && p.name === s.label)
+		)
+		.sort((a, b) => (a.tempF ?? 0) - (b.tempF ?? 0))[0];
+	if (freezing && !iceSaid) {
+		const when = d.clock?.(freezing);
+		add(
+			'ready',
+			`${freezing.tempF}°F at ${freezing.label}${when ? ` around ${when}` : ''}: watch for ice, above all on bridges and in shade`,
+			{
+				icon: 'ice',
+				text: `${freezing.tempF}°F at ${freezing.label}: watch for ice`,
+				tone: 'ready'
+			}
+		);
+	}
+
 	// Nothing reported anywhere yet (passes off season, warnings still loading): say so rather than "all clear".
 	const nothingKnown = !reported.length && !w;
 	if (level === 'go' && nothingKnown) level = 'unknown';
