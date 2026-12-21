@@ -489,10 +489,16 @@ ${svg.join('\n')}</svg>`
 }
 
 /** Download a camera picture for a card: a few seconds at most, and only real pictures. */
-export async function fetchPicture(url: string): Promise<Buffer | null> {
+/** A picture older than this isn't shown on a card: a camera stuck since October isn't "now" (as on drive pages). */
+export const STALE_PICTURE_MS = 6 * 3600_000;
+
+export async function fetchPicture(url: string, now = Date.now()): Promise<Buffer | null> {
 	try {
 		const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
 		if (!res.ok || !/^image\//.test(res.headers.get('content-type') ?? 'image/')) return null;
+		// Only when the camera says when its picture was taken; many don't.
+		const taken = Date.parse(res.headers.get('last-modified') ?? '');
+		if (Number.isFinite(taken) && now - taken > STALE_PICTURE_MS) return null;
 		const buf = Buffer.from(await res.arrayBuffer());
 		return buf.length > 1000 ? buf : null;
 	} catch {

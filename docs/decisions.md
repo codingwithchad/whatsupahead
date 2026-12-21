@@ -814,9 +814,12 @@ The owner's rule for the tip jar: salt and pepper, not the main course.
   from 9 AM to 8 PM Pacific, at most once in 14 days. On December's real log it would have gone up once, the Sunday
   morning after the Dec 12 and 13 storm. No coffee link (COFFEE_URL empty), no thank-you.
 - Spring to fall, the Page would go silent and people would forget it. In a week with fewer than 3 news posts, a
-  Friday late-morning post (10 AM to 1 PM Pacific, before weekend drives) says how many passes are open, which are
-  closed and which have chain or tire rules, with a different open pass's cameras each week, and links the drive
-  planner (`ref=fb-weekly`). It never asks for anything.
+  Friday late-morning post (10 AM to 1 PM Pacific, before weekend drives) nudges a weekend trip, a different one each
+  week: the coast, a hike in a national park, a road trip (the drive planner), a scenic drive, with that list's
+  cameras (`ref=fb-weekly`). No road rules, chains or closures (the owner's call: it's the light post), and it
+  never asks for anything. Its picture stays up, so only cameras whose past pictures we may keep (`keep=1`, no ODOT).
+- Cards and posts leave out a picture more than six hours old (when the camera says when it was taken): the coast
+  card showed Crescent City's camera stuck on October 20.
 - Neither goes to Threads.
 - One Page for every region, for now. Splitting by region (Idaho passes for Idaho followers) waits for more
   followers; 100 is too few to split.

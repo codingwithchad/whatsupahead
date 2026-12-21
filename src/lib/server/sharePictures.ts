@@ -285,7 +285,9 @@ export async function collectionPreview(
 	collection: Collection,
 	site: string,
 	/** Only this state or mountain area (`?in=sierra`) */
-	area: Area | null = null
+	area: Area | null = null,
+	/** For a post that stays up: only cameras whose past pictures we may keep. */
+	keep = false
 ): Promise<Buffer> {
 	const { places, cameras } = getCatalog();
 	const list = places.filter(
@@ -299,7 +301,7 @@ export async function collectionPreview(
 	const placeOf = new Map<string, string>();
 	for (const p of list) {
 		const c = nearby(forPlace(cameras, p), p, p.radius_miles ?? 2).find(
-			(x) => !isDormant(x) && previewCredit(x)
+			(x) => !isDormant(x) && previewCredit(x) && (!keep || mayKeep(x))
 		);
 		if (c && !placeOf.has(c.id)) {
 			covers.push(c);
@@ -307,7 +309,7 @@ export async function collectionPreview(
 		}
 		if (covers.length >= 8) break;
 	}
-	const { pictures, credit } = await sharePictures(covers, 4, (c) => placeOf.get(c.id));
+	const { pictures, credit } = await sharePictures(covers, 4, (c) => placeOf.get(c.id), { keep });
 	return renderCard({
 		// An area's name is the title (long ones don't fit after the list's name), the list's name under it.
 		title: area ? area.name : collection.name,

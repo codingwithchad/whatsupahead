@@ -585,27 +585,44 @@ export function weeklyDue(
 	return wentUp(all, [...NEWS, 'top']).filter((e) => now - e.at < 7 * DAY).length < QUIET_POSTS;
 }
 
-/** "🏔️ The passes this weekend: 84 of 89 open. ..." No asking for anything: it keeps the Page alive. */
+/**
+ * The weekly look, a different trip each week: no road rules or chains, only a nudge to look before a weekend drive
+ * (the beach, a hike, a road trip). `list` is the collection whose picture goes with it.
+ */
+export const WEEKLY_THEMES = [
+	{
+		list: 'coast',
+		href: '/collections/coast',
+		text: '🌊 Heading to the coast this weekend? See the beach cameras and the weather before you go'
+	},
+	{
+		list: 'national-parks',
+		href: '/collections/national-parks',
+		text: '🥾 Hiking this weekend? See the park cameras and the weather up high before you go'
+	},
+	{
+		list: 'scenic',
+		href: '/',
+		text: '🚗 Road trip this weekend? See the cameras and the weather along your whole drive, in the order you pass them'
+	},
+	{
+		list: 'scenic',
+		href: '/collections/scenic',
+		text: '🏞️ Out for a drive this weekend? See the views before you go'
+	}
+] as const;
+
+/** This week's theme (the same all week, the next one the week after). */
+export const weeklyTheme = (now: number) =>
+	WEEKLY_THEMES[Math.floor(now / (7 * DAY)) % WEEKLY_THEMES.length];
+
+/** "🌊 Heading to the coast this weekend? ...: https://whatsupahead.com/collections/coast?ref=fb-weekly" */
 export function weeklyText(
-	passes: { name: string; status: 'open' | 'rules' | 'closed' }[],
+	theme: (typeof WEEKLY_THEMES)[number],
 	origin: string,
 	ref?: string
 ): string {
-	const of = (s: string) => passes.filter((p) => p.status === s).map((p) => p.name);
-	const closed = of('closed');
-	const rules = of('rules');
-	const names = (list: string[]) =>
-		list.length > 4
-			? `${list.slice(0, 4).join(', ')} and ${list.length - 4} more`
-			: list.join(', ');
-	return [
-		`🏔️ The passes this weekend: ${passes.length - closed.length} of ${passes.length} open.`,
-		closed.length ? `Closed: ${names(closed)}.` : '',
-		rules.length ? `Chains or traction tires: ${names(rules)}.` : '',
-		`Heading out? Cameras and the weather along your drive: ${origin}${linkWith('/', ref)}`
-	]
-		.filter(Boolean)
-		.join('\n\n');
+	return `${theme.text}: ${origin}${linkWith(theme.href, ref)}`;
 }
 
 /** The log, newest last, keeping the last two weeks. */

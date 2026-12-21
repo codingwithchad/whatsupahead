@@ -1,6 +1,7 @@
 import sharp from 'sharp';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+	fetchPicture,
 	fit,
 	grid,
 	HEIGHT,
@@ -228,5 +229,30 @@ describe('posted cards', () => {
 		const pictures = [{ image: await flat('#6a8a9a'), caption: 'Stevens Pass +9 in' }];
 		expect(await size(await renderShape({ ...card, ranking }, 'tall'))).toEqual(TALL);
 		expect(await size(await renderShape({ ...card, ranking, pictures }, 'story'))).toEqual(STORY);
+	});
+});
+
+describe('fetchPicture', () => {
+	afterEach(() => vi.unstubAllGlobals());
+	const NOW = Date.parse('2026-12-21T20:00:00Z');
+	const serve = (lastModified?: string) =>
+		vi.stubGlobal(
+			'fetch',
+			async () =>
+				new Response(new Uint8Array(2000), {
+					headers: {
+						'content-type': 'image/jpeg',
+						...(lastModified ? { 'last-modified': lastModified } : {})
+					}
+				})
+		);
+
+	it('leaves out a picture more than six hours old, keeps a fresh one or one with no time', async () => {
+		serve('Tue, 20 Oct 2026 18:15:04 GMT');
+		expect(await fetchPicture('https://x/cam.jpg', NOW)).toBeNull();
+		serve('Mon, 21 Dec 2026 19:50:00 GMT');
+		expect(await fetchPicture('https://x/cam.jpg', NOW)).not.toBeNull();
+		serve();
+		expect(await fetchPicture('https://x/cam.jpg', NOW)).not.toBeNull();
 	});
 });

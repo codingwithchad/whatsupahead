@@ -5,6 +5,8 @@ import {
 	thanksText,
 	weeklyDue,
 	weeklyText,
+	weeklyTheme,
+	WEEKLY_THEMES,
 	pickAirports,
 	chainChanges,
 	changeWords,
@@ -560,19 +562,17 @@ describe('now and then: a storm thank-you and a weekly look', () => {
 		expect(weeklyDue([news(5), news(30), news(60)], NOW, friday)).toBe(false);
 		const looked = { ...news(24 * 3), id: 'weekly:x', kind: 'weekly' as const };
 		expect(weeklyDue([looked], NOW, friday)).toBe(false);
-		const text = weeklyText(
-			[
-				{ name: 'Snoqualmie Pass', status: 'open' },
-				{ name: 'Stevens Pass', status: 'open' },
-				{ name: 'Tioga Pass', status: 'closed' },
-				{ name: 'Donner Summit', status: 'rules' }
-			],
-			'https://whatsupahead.com',
-			'fb-weekly'
-		);
+		const text = weeklyText(WEEKLY_THEMES[0], 'https://whatsupahead.com', 'fb-weekly');
 		expect(text).toBe(
-			'🏔️ The passes this weekend: 3 of 4 open.\n\nClosed: Tioga Pass.\n\nChains or traction tires: Donner Summit.\n\nHeading out? Cameras and the weather along your drive: https://whatsupahead.com/?ref=fb-weekly'
+			'🌊 Heading to the coast this weekend? See the beach cameras and the weather before you go: https://whatsupahead.com/collections/coast?ref=fb-weekly'
 		);
+		expect(weeklyText(WEEKLY_THEMES[2], 'https://whatsupahead.com', 'fb-weekly')).toMatch(
+			/whatsupahead\.com\/\?ref=fb-weekly$/
+		);
+		// A new theme each week, never road rules.
+		const weeks = [0, 1, 2, 3].map((w) => weeklyTheme(NOW + w * 7 * 24 * HOUR).text);
+		expect(new Set(weeks).size).toBe(4);
+		for (const t of WEEKLY_THEMES) expect(t.text).not.toMatch(/chain|tire|traction|closed/i);
 		expect(text).not.toMatch(/coffee/i);
 	});
 });

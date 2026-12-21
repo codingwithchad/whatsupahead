@@ -19,6 +19,7 @@ import {
 	thanksText,
 	weeklyDue,
 	weeklyText,
+	weeklyTheme,
 	pickAirports,
 	type AirportOutlook
 } from '../autopost';
@@ -427,30 +428,17 @@ async function nowAndThenPosts(log: PostEntry[], now: number) {
 			picture: `/og/search?place=${encodeURIComponent(pass.place)}`
 		});
 	if (weeklyDue(log, now, { weekday, hour })) {
-		const { passes } = getCatalog();
-		const reports = await allPassReports(passes);
-		const looks = passes.map((p) => {
-			const r = reports.get(p.id);
-			const status = blocksRoad(p, r, now)
-				? ('closed' as const)
-				: r?.status === 'chains' || r?.status === 'traction'
-					? ('rules' as const)
-					: ('open' as const);
-			return { name: p.name, status, place: p.place };
-		});
-		// A different open pass's cameras each week.
-		const open = looks.filter((l) => l.status === 'open');
-		const week = Math.floor(now / (7 * 24 * HOUR));
-		const shown = open[week % Math.max(1, open.length)] ?? looks[0];
+		const theme = weeklyTheme(now);
 		posts.push({
 			entry: {
 				id: `weekly:${day}`,
-				name: 'Weekly look at the passes',
+				name: 'Weekly look',
 				kind: 'weekly',
 				state: null,
-				text: weeklyText(looks, SITE, 'fb-weekly')
+				text: weeklyText(theme, SITE, 'fb-weekly')
 			},
-			picture: `/og/search?place=${encodeURIComponent(shown.place)}`
+			// It stays up: only cameras whose past pictures we may keep (no ODOT).
+			picture: `/og/collection/${theme.list}?keep=1`
 		});
 	}
 	return posts;
