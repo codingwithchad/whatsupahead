@@ -3,7 +3,6 @@
 	import { goto } from '$app/navigation';
 	import type { Snippet } from 'svelte';
 	import type { PageProps } from './$types';
-	import { KIND_NAMES } from '../../lib/instagram';
 	import { THREAD_KIND_NAMES } from '../../lib/threads';
 
 	let { data }: PageProps = $props();
@@ -275,51 +274,6 @@
 	{/snippet}
 	{@render postLog(data.autopost.entries, fbItem, (e) => !!(e.error || e.updateError))}
 
-	<h2>Instagram</h2>
-	{@render about(
-		data.stories.live
-			? 'A story goes with each snow, chain, snow-on-the-way and most-new-snow post on the Page, and is gone a day later, like the news in it. Where snow is really falling it is a short video. Instagram counts what people did with a story only while it is up; the numbers below are read until then. The morning most new snow also goes to the feed, dated, and stays; comments on it count as replies.'
-			: 'Dry run: no Instagram key yet, so these are the stories that would have gone up.'
-	)}
-	{#if data.stories.live}
-		<table class="story-kinds">
-			<thead>
-				<tr
-					><th>Last 30 days</th><th>Posts</th><th>Views</th><th>Replies</th><th>Likes</th><th
-						>Shares</th
-					><th>Profile visits</th></tr
-				>
-			</thead>
-			<tbody>
-				{#each data.stories.kinds as k (k.kind)}
-					<tr>
-						<td>{KIND_NAMES[k.kind]}</td>
-						<td>{k.stories}</td>
-						<td>{k.views}</td>
-						<td>{k.replies}</td>
-						<td>{k.likes}</td>
-						<td>{k.shares}</td>
-						<td>{k.profileVisits}</td>
-					</tr>
-				{/each}
-			</tbody>
-		</table>
-		<p class="sub">Each number is the average for one post.</p>
-	{/if}
-	{#snippet storyItem(e: (typeof data.stories.entries)[number])}
-		<strong>{when(e.at)}</strong>
-		{e.dry ? '(would post)' : e.error ? `(failed: ${e.error})` : '(posted)'}
-		{KIND_NAMES[e.kind]}{e.video ? ' (video)' : ''}: {e.name}
-		{#if e.videoError}
-			(picture instead of video: {e.videoError})
-		{/if}
-		{#if e.numbers}
-			: {e.numbers.views} views, {e.numbers.replies} replies, {e.numbers.shares} shares,
-			{e.numbers.profileVisits} profile visits
-		{/if}
-	{/snippet}
-	{@render postLog(data.stories.entries, storyItem, (e) => !!e.error)}
-
 	<h2>Threads posts</h2>
 	{@render about(
 		data.threads.live
@@ -370,9 +324,9 @@
 	{@render postLog(data.threads.entries, threadItem, (e) => !!e.error)}
 
 	<p class="sub">
-		Tip: end links you post with <code>?ref=fb</code>, <code>?ref=ig</code> or any short word (for
-		example <code>whatsupahead.com/passes?ref=ig</code>). They show under "Came from other sites"
-		even from apps that don't say where a visitor came from.
+		Tip: end links you post with <code>?ref=fb</code> or any short word (for example
+		<code>whatsupahead.com/passes?ref=fb</code>). They show under "Came from other sites" even from
+		apps that don't say where a visitor came from.
 	</p>
 	<div class="stat-grid">
 		{#snippet table(title: string, rows: (string | number)[][], empty = 'Nothing yet')}

@@ -3,7 +3,6 @@ import path from 'node:path';
 import {
 	keepStories,
 	storiesToRead,
-	summarize,
 	type StoryEntry,
 	type StoryKind,
 	type StoryNumbers
@@ -16,8 +15,9 @@ import { drawFirst, storyLayers } from './sharePictures';
 // Facebook Page makes.
 // A story has no caption and no link, so its picture says it all (`shape=story`, the news printed big) and our
 // address is printed on it. Where snow is really falling the story is a short video (see ./storyVideo.ts). The
-// morning's most new snow also goes to the feed, dated, so the profile has a history. Without INSTAGRAM_TOKEN it only notes what it would have posted, shown on /stats. The
-// key lasts 60 days and is renewed by hand once a month (a reminder issue opens on the first Sunday).
+// morning's most new snow also goes to the feed, dated, so the profile has a history. Without INSTAGRAM_TOKEN it
+// only notes what it would have posted. The key lasts 60 days and is renewed by hand once a month (a reminder issue
+// opens on the first Sunday).
 
 const FILE = path.join(
 	path.dirname(process.env.STATS_FILE || '.stats/stats.json'),
@@ -228,13 +228,6 @@ export async function storyRun(
 				console.warn(`[instagram] numbers for ${e.id}: ${(err as Error).message}`);
 			}
 	if (stories.length || feed.length || read) saveLog(keepStories(log, now));
-}
-
-/** For /stats: the stories so far, newest first, and the last 30 days by kind. */
-export function storyLog(now = Date.now()) {
-	const live = token() !== null;
-	const log = readLog().filter((e) => !live || !e.dry);
-	return { live, entries: log.slice().reverse().slice(0, 40), kinds: summarize(log, now) };
 }
 
 let keyLook: { at: number; problem: string | undefined } | null = null;

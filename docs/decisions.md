@@ -823,3 +823,9 @@ The owner's rule for the tip jar: salt and pepper, not the main course.
 - Neither goes to Threads.
 - One Page for every region, for now. Splitting by region (Idaho passes for Idaho followers) waits for more
   followers; 100 is too few to split.
+
+## 2026-12-21: Instagram off /stats
+
+With stories stopped, the Instagram section on `/stats` (the log and the averages by kind) came off the page. The
+morning most-new-snow feed post still goes up, and the daily health check still reports a failed one or a key that
+stopped working.

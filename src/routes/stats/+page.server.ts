@@ -1,5 +1,4 @@
 import { autopostLog } from '../../lib/server/autopost';
-import { storyLog } from '../../lib/server/instagram';
 import { threadLog } from '../../lib/server/threads';
 import { getCatalog } from '../../lib/server/catalog';
 import { azureMapsKey } from '../../lib/server/azureMaps';
@@ -76,7 +75,6 @@ export const load: PageServerLoad = async ({ url, cookies, setHeaders }) => {
 		// Paid map requests this month (counted only when a key is set), against the free amounts.
 		maps: azureMapsKey() ? mapsUsage() : null,
 		autopost: autopostLog(),
-		stories: storyLog(),
 		threads: threadLog(),
 		today,
 		yesterday: dayOf(Date.now() - DAY_MS),
