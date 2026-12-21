@@ -803,3 +803,20 @@ down after 36 hours, like snow on the way at a pass.
 - Google listed about 1,480 pass and place pages "crawled, not indexed": all `?r=` distance and `&all=1` copies,
   which already name the plain page as canonical. The distance and "Show all" links are now `nofollow`, so
   Google's visits go to real pages.
+
+## 2026-12-21: A coffee after a big storm; a weekly look when it's quiet
+
+The owner's rule for the tip jar: salt and pepper, not the main course.
+
+- The Page thanks people once a big storm calms, with the coffee link: "What a storm: 111 snow and chain updates
+  across 5 states in the last 4 days". Winter never goes quiet across six states (15 to 36 posts a day), so a big
+  storm is 75 news posts in three days, ended in the last two, and calm is 8 or fewer in the last 12 hours. Only
+  from 9 AM to 8 PM Pacific, at most once in 14 days. On December's real log it would have gone up once, the Sunday
+  morning after the Dec 12 and 13 storm. No coffee link (COFFEE_URL empty), no thank-you.
+- Spring to fall, the Page would go silent and people would forget it. In a week with fewer than 3 news posts, a
+  Friday late-morning post (10 AM to 1 PM Pacific, before weekend drives) says how many passes are open, which are
+  closed and which have chain or tire rules, with a different open pass's cameras each week, and links the drive
+  planner (`ref=fb-weekly`). It never asks for anything.
+- Neither goes to Threads.
+- One Page for every region, for now. Splitting by region (Idaho passes for Idaho followers) waits for more
+  followers; 100 is too few to split.

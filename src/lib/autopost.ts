@@ -7,7 +7,7 @@ import type { SnowingSpot } from './snowing';
  * What a post is about: snow falling at a spot, a pass's chain rules changing, snow on the way over the passes
  * (with the best time to cross each), or the morning's most new snow in a mountain area. Each has its own limits.
  */
-export type PostKind = 'snow' | 'chains' | 'forecast' | 'airport' | 'top';
+export type PostKind = 'snow' | 'chains' | 'forecast' | 'airport' | 'top' | 'thanks' | 'weekly';
 
 /** One post to the site's Facebook Page, or one it would have made (a dry run, before the Page's key is set). */
 export interface PostEntry {
@@ -513,6 +513,99 @@ export function airportText(
 		`🌨️ Snow on the way at ${o.name}: about ${Math.round(o.inches)} in ${span}. Flying out or picking someone up? Give the roads extra time, and check your flight before you leave.`,
 		`Cameras on the roads to the terminal: ${origin}${linkWith(o.href, ref)}`
 	].join('\n\n');
+}
+
+// ---- Now and then: a thank-you after a big storm, a weekly look when it's quiet ---------------------------------
+
+/** The posts that are news: what a storm is counted in, and what a quiet week has few of. */
+const NEWS: PostKind[] = ['snow', 'chains', 'forecast', 'airport'];
+const DAY = 24 * HOUR;
+/**
+ * A big storm: this many news posts in three days. Across six states the Page posts 15 to 36 a day all winter
+ * (December 2026), so a storm is a busy stretch, not any post at all: 75 in three days was its busiest few days.
+ */
+export const STORM_POSTS = 75;
+/** The storm is over: a half day this calm after it. */
+export const CALM_POSTS = 8;
+/** A coffee is salt, not the meal: at most one thank-you in two weeks. */
+const THANKS_SPACING = 14 * DAY;
+
+const wentUp = (all: PostEntry[], kinds: PostKind[]) =>
+	all.filter((e) => !e.error && kinds.includes(kindOf(e)));
+
+/**
+ * After a big storm, once it calms: how many updates it took and in how many states, or null. Only in the day
+ * (`hour`, 0 to 23, where the Page's people are), never twice in two weeks.
+ */
+export function stormThanks(
+	all: PostEntry[],
+	now: number,
+	hour: number
+): { posts: number; states: number } | null {
+	if (hour < 9 || hour >= 20) return null;
+	if (ofKind(all, 'thanks').some((e) => now - e.at < (e.error ? SPACING : THANKS_SPACING)))
+		return null;
+	const news = wentUp(all, NEWS);
+	const count = (from: number, to: number) => news.filter((e) => e.at > from && e.at <= to).length;
+	if (count(now - 12 * HOUR, now) > CALM_POSTS) return null;
+	// The busy stretch ended in the last two days.
+	let busiest = 0;
+	for (let end = now - 2 * DAY; end <= now; end += HOUR)
+		busiest = Math.max(busiest, count(end - 3 * DAY, end));
+	if (busiest < STORM_POSTS) return null;
+	const storm = news.filter((e) => e.at > now - 4 * DAY && e.at <= now);
+	return {
+		posts: storm.length,
+		states: new Set(storm.map((e) => e.state).filter(Boolean)).size
+	};
+}
+
+/** "❄️ What a storm: 92 snow and chain updates across 6 states in the last 4 days, day and night. ..." */
+export function thanksText(storm: { posts: number; states: number }, coffee: string): string {
+	const where =
+		storm.states > 1 ? ` across ${storm.states} states` : storm.states === 1 ? ' in one state' : '';
+	return [
+		`❄️ What a storm: ${storm.posts} snow and chain updates${where} in the last 4 days, day and night.`,
+		`If one of them got you there safely, you can buy us a coffee: ${coffee}`,
+		'Thanks for following, and for every share. 🙏'
+	].join('\n\n');
+}
+
+/** A quiet week (spring to fall): fewer news posts than this in seven days gets the weekly look. */
+export const QUIET_POSTS = 3;
+
+/** Friday late morning, before weekend drives, in a week with almost no news, once a week. */
+export function weeklyDue(
+	all: PostEntry[],
+	now: number,
+	local: { weekday: string; hour: number }
+): boolean {
+	if (local.weekday !== 'Fri' || local.hour < 10 || local.hour >= 13) return false;
+	if (ofKind(all, 'weekly').some((e) => now - e.at < (e.error ? SPACING : 6 * DAY))) return false;
+	return wentUp(all, [...NEWS, 'top']).filter((e) => now - e.at < 7 * DAY).length < QUIET_POSTS;
+}
+
+/** "🏔️ The passes this weekend: 84 of 89 open. ..." No asking for anything: it keeps the Page alive. */
+export function weeklyText(
+	passes: { name: string; status: 'open' | 'rules' | 'closed' }[],
+	origin: string,
+	ref?: string
+): string {
+	const of = (s: string) => passes.filter((p) => p.status === s).map((p) => p.name);
+	const closed = of('closed');
+	const rules = of('rules');
+	const names = (list: string[]) =>
+		list.length > 4
+			? `${list.slice(0, 4).join(', ')} and ${list.length - 4} more`
+			: list.join(', ');
+	return [
+		`🏔️ The passes this weekend: ${passes.length - closed.length} of ${passes.length} open.`,
+		closed.length ? `Closed: ${names(closed)}.` : '',
+		rules.length ? `Chains or traction tires: ${names(rules)}.` : '',
+		`Heading out? Cameras and the weather along your drive: ${origin}${linkWith('/', ref)}`
+	]
+		.filter(Boolean)
+		.join('\n\n');
 }
 
 /** The log, newest last, keeping the last two weeks. */

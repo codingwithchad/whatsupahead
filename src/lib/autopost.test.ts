@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
 	airportText,
+	stormThanks,
+	thanksText,
+	weeklyDue,
+	weeklyText,
 	pickAirports,
 	chainChanges,
 	changeWords,
@@ -505,5 +509,70 @@ describe('snow on the way at an airport', () => {
 		expect(
 			pickAirports([seaTac], [{ ...posted, kind: 'forecast' as const, state: 'WA', at: NOW }], NOW)
 		).toHaveLength(1);
+	});
+});
+
+describe('now and then: a storm thank-you and a weekly look', () => {
+	const news = (hoursAgo: number, state = 'WA', kind: 'chains' | 'snow' = 'chains') => ({
+		id: `x${hoursAgo}`,
+		name: 'x',
+		kind,
+		state,
+		text: '',
+		at: NOW - hoursAgo * HOUR,
+		post: 'p',
+		dry: false
+	});
+	// 90 updates from 72 to 14 hours ago, then a calm half day with 4.
+	const storm = [
+		...Array.from({ length: 90 }, (_, i) => news(14 + (i * 58) / 90, i % 3 ? 'WA' : 'ID')),
+		...[1, 4, 7, 10].map((h) => news(h, 'OR'))
+	];
+
+	it('thanks once a big storm calms, in the day, at most every two weeks', () => {
+		expect(stormThanks(storm, NOW, 10)).toEqual({ posts: 94, states: 3 });
+		expect(stormThanks(storm, NOW, 22)).toBeNull();
+		// Still busy: no thank-you yet.
+		const busy = [...storm, ...Array.from({ length: 6 }, (_, i) => news(i + 0.5))];
+		expect(stormThanks(busy, NOW, 10)).toBeNull();
+		// An ordinary winter week, 20 a day: not a big storm.
+		const ordinary = Array.from({ length: 60 }, (_, i) => news(13 + i * 1.2));
+		expect(stormThanks(ordinary, NOW, 10)).toBeNull();
+		const thanked = { ...news(24 * 10), id: 'thanks:x', kind: 'thanks' as const };
+		expect(stormThanks([...storm, thanked], NOW, 10)).toBeNull();
+		expect(
+			stormThanks([...storm, { ...thanked, at: NOW - 15 * 24 * HOUR }], NOW, 10)
+		).not.toBeNull();
+	});
+
+	it('says what the storm took, then the coffee, and thanks', () => {
+		expect(thanksText({ posts: 94, states: 3 }, 'https://buymeacoffee.com/x')).toBe(
+			'❄️ What a storm: 94 snow and chain updates across 3 states in the last 4 days, day and night.\n\nIf one of them got you there safely, you can buy us a coffee: https://buymeacoffee.com/x\n\nThanks for following, and for every share. 🙏'
+		);
+	});
+
+	it('looks at the passes on a quiet Friday morning, once a week, with no ask', () => {
+		const friday = { weekday: 'Fri', hour: 11 };
+		expect(weeklyDue([news(30)], NOW, friday)).toBe(true);
+		expect(weeklyDue([news(30)], NOW, { weekday: 'Sat', hour: 11 })).toBe(false);
+		expect(weeklyDue([news(30)], NOW, { weekday: 'Fri', hour: 15 })).toBe(false);
+		// Snow news this week: the posts carry the Page.
+		expect(weeklyDue([news(5), news(30), news(60)], NOW, friday)).toBe(false);
+		const looked = { ...news(24 * 3), id: 'weekly:x', kind: 'weekly' as const };
+		expect(weeklyDue([looked], NOW, friday)).toBe(false);
+		const text = weeklyText(
+			[
+				{ name: 'Snoqualmie Pass', status: 'open' },
+				{ name: 'Stevens Pass', status: 'open' },
+				{ name: 'Tioga Pass', status: 'closed' },
+				{ name: 'Donner Summit', status: 'rules' }
+			],
+			'https://whatsupahead.com',
+			'fb-weekly'
+		);
+		expect(text).toBe(
+			'🏔️ The passes this weekend: 3 of 4 open.\n\nClosed: Tioga Pass.\n\nChains or traction tires: Donner Summit.\n\nHeading out? Cameras and the weather along your drive: https://whatsupahead.com/?ref=fb-weekly'
+		);
+		expect(text).not.toMatch(/coffee/i);
 	});
 });

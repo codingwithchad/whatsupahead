@@ -15,12 +15,18 @@ import {
 	type PassOutlook,
 	type PostEntry,
 	airportText,
+	stormThanks,
+	thanksText,
+	weeklyDue,
+	weeklyText,
 	pickAirports,
 	type AirportOutlook
 } from '../autopost';
 import { blocksRoad, type PassReport } from '../passes';
 import { regionAt, timeZoneAt } from '../regions';
 import { dayName } from '../format';
+import { COFFEE_URL } from '../brand';
+import { localDay } from '../passHistory';
 import { postText, snowWords, type SnowingSpot } from '../snowing';
 import { getCatalog } from './catalog';
 import { crossingTimes } from './crossing';
@@ -379,6 +385,77 @@ async function airportPosts(log: PostEntry[], now: number) {
 	}));
 }
 
+/** Where the Page's people are: the thank-you waits for the day, the weekly look for Friday morning. */
+const PAGE_TZ = 'America/Los_Angeles';
+
+/** The pass posted about most in the last four days (its picture for the thank-you), else the first pass. */
+function busiestPass(log: PostEntry[], now: number) {
+	const { passes } = getCatalog();
+	const count = new Map<string, number>();
+	for (const e of log)
+		if (now - e.at < 4 * HOUR * 24 && !e.error)
+			for (const id of e.passes ?? [e.id]) count.set(id, (count.get(id) ?? 0) + 1);
+	return [...passes].sort((a, b) => (count.get(b.id) ?? 0) - (count.get(a.id) ?? 0))[0];
+}
+
+/** Now and then: a thank-you with the coffee link once a big storm calms, and a weekly look in a quiet week. */
+async function nowAndThenPosts(log: PostEntry[], now: number) {
+	const hour = Number(
+		new Intl.DateTimeFormat('en-US', {
+			timeZone: PAGE_TZ,
+			hour: 'numeric',
+			hourCycle: 'h23'
+		}).format(now)
+	);
+	const weekday = new Date(now).toLocaleDateString('en-US', {
+		timeZone: PAGE_TZ,
+		weekday: 'short'
+	});
+	const day = localDay(now, PAGE_TZ);
+	const posts: { entry: Omit<PostEntry, 'at' | 'post' | 'dry'>; picture: string }[] = [];
+	const storm = COFFEE_URL ? stormThanks(log, now, hour) : null;
+	const pass = busiestPass(log, now);
+	if (storm && pass)
+		posts.push({
+			entry: {
+				id: `thanks:${day}`,
+				name: 'Storm thank-you',
+				kind: 'thanks',
+				state: null,
+				text: thanksText(storm, COFFEE_URL)
+			},
+			picture: `/og/search?place=${encodeURIComponent(pass.place)}`
+		});
+	if (weeklyDue(log, now, { weekday, hour })) {
+		const { passes } = getCatalog();
+		const reports = await allPassReports(passes);
+		const looks = passes.map((p) => {
+			const r = reports.get(p.id);
+			const status = blocksRoad(p, r, now)
+				? ('closed' as const)
+				: r?.status === 'chains' || r?.status === 'traction'
+					? ('rules' as const)
+					: ('open' as const);
+			return { name: p.name, status, place: p.place };
+		});
+		// A different open pass's cameras each week.
+		const open = looks.filter((l) => l.status === 'open');
+		const week = Math.floor(now / (7 * 24 * HOUR));
+		const shown = open[week % Math.max(1, open.length)] ?? looks[0];
+		posts.push({
+			entry: {
+				id: `weekly:${day}`,
+				name: 'Weekly look at the passes',
+				kind: 'weekly',
+				state: null,
+				text: weeklyText(looks, SITE, 'fb-weekly')
+			},
+			picture: `/og/search?place=${encodeURIComponent(shown.place)}`
+		});
+	}
+	return posts;
+}
+
 /** The gauges are read for this at most once an hour (the ski areas page keeps them for 30 minutes too). */
 const TOP_EVERY = HOUR;
 let topAt = 0;
@@ -497,7 +574,16 @@ async function tick() {
 	const sentAirport = await send(key, airport, now);
 	const top = await part('top snow', () => topSnowPosts(log, now));
 	const sentTop = await send(key, top, now);
-	const entries = [...sentSnow, ...sentChains, ...sentForecast, ...sentAirport, ...sentTop];
+	const nowAndThen = await part('now and then', () => nowAndThenPosts(log, now));
+	const sentNowAndThen = await send(key, nowAndThen, now);
+	const entries = [
+		...sentSnow,
+		...sentChains,
+		...sentForecast,
+		...sentAirport,
+		...sentTop,
+		...sentNowAndThen
+	];
 	// Instagram: only the morning's most new snow, in the feed. Stories (a story or a video with every post) stopped on
 	// 2026-12-21: 716 in 30 days had about one view each, no follows and two visits, and the videos used the server's
 	// one core in a storm.

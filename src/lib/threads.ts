@@ -5,7 +5,8 @@
 
 import type { PostKind } from './autopost';
 
-export type ThreadKind = PostKind;
+/** Threads gets the news; the storm thank-you and the weekly look are the Facebook Page's own. */
+export type ThreadKind = Exclude<PostKind, 'thanks' | 'weekly'>;
 
 /** What people did with a post, from Threads' own counts. */
 export interface ThreadNumbers {
