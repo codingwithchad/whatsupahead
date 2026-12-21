@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+	airportText,
+	pickAirports,
 	chainChanges,
 	changeWords,
 	chainText,
@@ -457,5 +459,51 @@ describe('postClock', () => {
 		expect(postClock(at('2026-12-10T12:00:00'), NOW, tz)).toBe('noon');
 		expect(postClock(at('2026-12-11T09:00:00'), NOW, tz)).toBe('9 AM tomorrow');
 		expect(postClock(at('2026-12-12T00:00:00'), NOW, tz)).toBe('Sat midnight');
+	});
+});
+
+describe('snow on the way at an airport', () => {
+	const seaTac = {
+		id: 'airport-sea-tac',
+		name: 'Sea-Tac Airport',
+		state: 'WA',
+		href: '/search?place=airport-sea-tac',
+		preview: '/og/search?place=airport-sea-tac',
+		inches: 2.2,
+		from: NOW + 18 * HOUR,
+		until: NOW + 24 * HOUR,
+		timeZone: 'America/Los_Angeles'
+	};
+
+	it('says how much, when, and links the roads to the terminal', () => {
+		expect(airportText(seaTac, 'https://whatsupahead.com', 'fb-airport', NOW)).toBe(
+			'🌨️ Snow on the way at Sea-Tac Airport: about 2 in from about 4 AM to 10 AM tomorrow. Flying out or picking someone up? Give the roads extra time, and check your flight before you leave.\n\nCameras on the roads to the terminal: https://whatsupahead.com/search?place=airport-sea-tac&ref=fb-airport'
+		);
+		expect(airportText({ ...seaTac, from: NOW - HOUR }, '', 'fb', NOW)).toContain(
+			'about 2 in now until about 10 AM tomorrow.'
+		);
+	});
+
+	it('posts an inch or more, once a day for each airport', () => {
+		const pdx = { ...seaTac, id: 'airport-portland', name: 'Portland Airport', inches: 0.6 };
+		expect(pickAirports([seaTac, pdx], [], NOW).map((o) => o.id)).toEqual(['airport-sea-tac']);
+		const posted = {
+			id: 'airport-sea-tac',
+			name: 'x',
+			kind: 'airport' as const,
+			text: '',
+			dry: false,
+			post: null
+		};
+		expect(pickAirports([seaTac], [{ ...posted, at: NOW - 5 * HOUR }], NOW)).toEqual([]);
+		expect(pickAirports([seaTac], [{ ...posted, at: NOW - 25 * HOUR }], NOW)).toHaveLength(1);
+		// A failed try is tried again after two hours.
+		expect(
+			pickAirports([seaTac], [{ ...posted, at: NOW - 3 * HOUR, error: 'x' }], NOW)
+		).toHaveLength(1);
+		// A pass forecast in Washington doesn't hold it back.
+		expect(
+			pickAirports([seaTac], [{ ...posted, kind: 'forecast' as const, state: 'WA', at: NOW }], NOW)
+		).toHaveLength(1);
 	});
 });

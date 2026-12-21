@@ -7,7 +7,7 @@ import type { SnowingSpot } from './snowing';
  * What a post is about: snow falling at a spot, a pass's chain rules changing, snow on the way over the passes
  * (with the best time to cross each), or the morning's most new snow in a mountain area. Each has its own limits.
  */
-export type PostKind = 'snow' | 'chains' | 'forecast' | 'top';
+export type PostKind = 'snow' | 'chains' | 'forecast' | 'airport' | 'top';
 
 /** One post to the site's Facebook Page, or one it would have made (a dry run, before the Page's key is set). */
 export interface PostEntry {
@@ -455,6 +455,64 @@ export function forecastText(
 			...passes.map((o) => `${o.name}: ${snowLine(o, now)}. ${crossWords(o, now)} ${link(o)}`)
 		].join('\n\n') + follow
 	);
+}
+
+// ---- Snow on the way at a city airport ------------------------------------------------------------------------
+
+/**
+ * Snow forecast at an airport where snow is rare, so a little brings the roads to the terminal to a crawl (Sea-Tac,
+ * December 2026, in the holiday rush).
+ */
+export interface AirportOutlook {
+	/** The place's id, "airport-sea-tac". */
+	id: string;
+	/** "Sea-Tac Airport". */
+	name: string;
+	state: string | null;
+	href: string;
+	preview: string;
+	inches: number;
+	from: number;
+	until: number;
+	timeZone: string;
+}
+
+/** Enough forecast snow at an airport for a post. Lowland snow: an inch shuts down roads that see it once a year. */
+export const AIRPORT_INCHES = 1;
+/** One post an airport a day, while snow keeps being forecast; a failed try waits two hours. */
+const AIRPORT_SPACING = 24 * HOUR;
+
+/** The airports to post about now: an inch or more coming, not posted in the last day. */
+export function pickAirports(
+	outlooks: AirportOutlook[],
+	all: PostEntry[],
+	now: number
+): AirportOutlook[] {
+	const log = ofKind(all, 'airport');
+	const busy = (id: string) =>
+		log.some((e) => e.id === id && now - e.at < (e.error ? SPACING : AIRPORT_SPACING));
+	return outlooks
+		.filter((o) => o.inches >= AIRPORT_INCHES && !busy(o.id))
+		.sort((a, b) => b.inches - a.inches);
+}
+
+/** "🌨️ Snow on the way at Sea-Tac Airport: about 2 in from about 4 AM to 10 AM tomorrow. ..." */
+export function airportText(
+	o: AirportOutlook,
+	origin: string,
+	ref?: string,
+	now = Date.now()
+): string {
+	const when = (t: number) => postClock(t, now, o.timeZone);
+	const [from, until] = [when(o.from), when(o.until)];
+	// "from about 4 AM to 10 AM tomorrow", not "4 AM tomorrow to 10 AM tomorrow".
+	const day = / (tomorrow|tonight)$/.exec(from)?.[0];
+	const start = day && until.endsWith(day) ? from.slice(0, -day.length) : from;
+	const span = o.from <= now ? `now until about ${until}` : `from about ${start} to ${until}`;
+	return [
+		`🌨️ Snow on the way at ${o.name}: about ${Math.round(o.inches)} in ${span}. Flying out or picking someone up? Give the roads extra time, and check your flight before you leave.`,
+		`Cameras on the roads to the terminal: ${origin}${linkWith(o.href, ref)}`
+	].join('\n\n');
 }
 
 /** The log, newest last, keeping the last two weeks. */

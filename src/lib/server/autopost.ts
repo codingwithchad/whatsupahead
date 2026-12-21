@@ -13,7 +13,10 @@ import {
 	updatePost,
 	type PassMemory,
 	type PassOutlook,
-	type PostEntry
+	type PostEntry,
+	airportText,
+	pickAirports,
+	type AirportOutlook
 } from '../autopost';
 import { blocksRoad, type PassReport } from '../passes';
 import { regionAt, timeZoneAt } from '../regions';
@@ -318,6 +321,64 @@ async function forecastPosts(log: PostEntry[], now: number) {
 	}));
 }
 
+/** City airports where a little snow snarls the roads to the terminal: Sea-Tac and Portland. */
+const SNOW_AIRPORTS = ['airport-sea-tac', 'airport-portland'];
+let airportAt = 0;
+
+/** Snow on the way at a city airport: one post an airport a day while an inch or more is forecast. */
+async function airportPosts(log: PostEntry[], now: number) {
+	if (now - airportAt < FORECAST_EVERY) return [];
+	airportAt = now;
+	const { places } = getCatalog();
+	const outlooks: AirportOutlook[] = [];
+	for (const id of SNOW_AIRPORTS) {
+		const place = places.find((p) => p.id === id);
+		if (!place) continue;
+		const crossing = await crossingTimes(
+			[
+				{
+					pass: { id: place.id, name: place.name, lat: place.lat, lon: place.lon },
+					minutesToPass: 0
+				}
+			],
+			now
+		);
+		const snow = crossing?.advice.snow[0];
+		if (!crossing || !snow) continue;
+		outlooks.push({
+			id: place.id,
+			// "Sea-Tac Airport (SEA)" reads as "Sea-Tac Airport" in a sentence.
+			name: place.name.replace(/\s*\([A-Z]{3}\)$/, ''),
+			state: regionAt(place.lat, place.lon)?.abbr ?? null,
+			href: `/search?place=${encodeURIComponent(place.id)}`,
+			preview: `/og/search?place=${encodeURIComponent(place.id)}`,
+			inches: snow.inches,
+			from: snow.from,
+			until: snow.until,
+			timeZone: crossing.timeZone
+		});
+	}
+	return pickAirports(outlooks, log, now).map((o) => ({
+		entry: {
+			id: o.id,
+			name: o.name,
+			kind: 'airport' as const,
+			state: o.state,
+			text: airportText(o, SITE, 'fb-airport', now)
+		},
+		picture: o.preview,
+		threads: [
+			{
+				key: o.id,
+				kind: 'airport' as const,
+				name: o.name,
+				text: airportText(o, SITE, 'th-airport', now),
+				picture: `${o.preview}&shape=tall`
+			}
+		] as ThreadItem[]
+	}));
+}
+
 /** The gauges are read for this at most once an hour (the ski areas page keeps them for 30 minutes too). */
 const TOP_EVERY = HOUR;
 let topAt = 0;
@@ -432,9 +493,11 @@ async function tick() {
 	const sentChains = await send(key, chains, now);
 	const forecast = await part('forecast', () => forecastPosts(log, now));
 	const sentForecast = await send(key, forecast, now);
+	const airport = await part('airport', () => airportPosts(log, now));
+	const sentAirport = await send(key, airport, now);
 	const top = await part('top snow', () => topSnowPosts(log, now));
 	const sentTop = await send(key, top, now);
-	const entries = [...sentSnow, ...sentChains, ...sentForecast, ...sentTop];
+	const entries = [...sentSnow, ...sentChains, ...sentForecast, ...sentAirport, ...sentTop];
 	// Instagram: only the morning's most new snow, in the feed. Stories (a story or a video with every post) stopped on
 	// 2026-12-21: 716 in 30 days had about one view each, no follows and two visits, and the videos used the server's
 	// one core in a storm.
@@ -448,6 +511,7 @@ async function tick() {
 		...snow.flatMap((p, i) => (sentSnow[i].error ? [] : p.threads)),
 		...chains.flatMap((p, i) => (sentChains[i].error ? [] : p.threads)),
 		...forecast.flatMap((p, i) => (sentForecastOk[i] ? p.threads : [])),
+		...airport.flatMap((p, i) => (sentAirport[i].error ? [] : p.threads)),
 		...top.flatMap((p, i) => (sentTop[i].error ? [] : p.threads))
 	];
 	await threadRun(
@@ -466,7 +530,7 @@ async function tick() {
 					key: s.id,
 					kind: 'snow',
 					name: s.name,
-					text: `🔄 Still snowing at ${s.name}: ${words}. ${SITE}${s.href}${s.href.includes('?') ? '&' : '?'}ref=th`,
+					text: `🔄 Still snowing at ${s.name}: ${words}. ${SITE}${s.href}${s.href.includes('?') ? '&' : '?'}ref=th-snow`,
 					picture: `${s.preview}&near=1&shape=tall&news=snow`
 				};
 			}

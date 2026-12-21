@@ -782,3 +782,13 @@ Washington's big four. What the numbers said to stop or move:
   ski pages; their addresses still work.
 - A drive below freezing anywhere on the way is "Go prepared: watch for ice", not "Looks good" (Snohomish to Lake
   Stevens on an icy morning).
+
+## 2026-12-21: Snow on the way at Sea-Tac and Portland airports
+
+Sea-Tac was a mess in the holiday rush, and the owner's comment with a link on a post about it was the kind of help
+people look for. Every three hours the poster reads the forecast at Sea-Tac and Portland (the summit forecast the
+passes use, at the airport): an inch or more in the next day makes one Facebook and Threads post an airport a day,
+how much and when, with the cameras on the roads to the terminal (`ref=fb-airport`). An inch, not less: Open-Meteo
+counts wet snow that melts on landing, and an inch is what shuts these roads. Only city airports where snow is rare;
+Spokane, Boise, Reno and Salt Lake City get snow all winter and their drivers are ready for it. Threads takes these
+down after 36 hours, like snow on the way at a pass.

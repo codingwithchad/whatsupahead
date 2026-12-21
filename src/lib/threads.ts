@@ -83,6 +83,7 @@ export function liveThread(log: ThreadEntry[], key: string): ThreadEntry | undef
 			!e.deletedAt &&
 			!stays(e.kind) &&
 			e.kind !== 'forecast' &&
+			e.kind !== 'airport' &&
 			e.replies.length < MAX_THREAD
 	);
 }
@@ -98,7 +99,7 @@ export function dueToDelete(
 ): ThreadEntry[] {
 	return log.filter((e) => {
 		if (!e.media || e.dry || e.deletedAt || stays(e.kind)) return false;
-		if (e.kind === 'forecast') return now - e.at >= FORECAST_LIFE;
+		if (e.kind === 'forecast' || e.kind === 'airport') return now - e.at >= FORECAST_LIFE;
 		return now - e.last >= NEWS_LIFE && (now - e.at >= LONGEST || !holds(e));
 	});
 }
@@ -151,7 +152,7 @@ export interface ThreadKindSummary {
 /** Each kind's posts over the last `days`, with the average views, likes, replies, reposts and shares. */
 export function summarizeThreads(log: ThreadEntry[], now: number, days = 30): ThreadKindSummary[] {
 	const recent = log.filter((e) => !e.dry && e.media && now - e.at < days * DAY);
-	const kinds: ThreadKind[] = ['snow', 'chains', 'forecast', 'top'];
+	const kinds: ThreadKind[] = ['snow', 'chains', 'forecast', 'airport', 'top'];
 	return kinds.map((kind) => {
 		const of = recent.filter((e) => e.kind === kind);
 		const counted = of.filter((e) => e.numbers);
@@ -175,5 +176,6 @@ export const THREAD_KIND_NAMES: Record<ThreadKind, string> = {
 	snow: 'Snowing now',
 	chains: 'Chain rules',
 	forecast: 'Snow on the way',
+	airport: 'Snow at the airport',
 	top: 'Most new snow'
 };
