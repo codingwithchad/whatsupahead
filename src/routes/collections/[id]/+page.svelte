@@ -60,9 +60,6 @@
 		<ShareButton path={data.path} title={data.title} text="{data.title}: cameras and weather" />
 	</div>
 	{#if data.snow}
-		<p class="powder-link">
-			<a href="/powder">Powder day: the most new snow within a few hours' drive of you →</a>
-		</p>
 		<ListControls
 			sorts={[
 				{ id: 'snow', label: 'Most new snow' },

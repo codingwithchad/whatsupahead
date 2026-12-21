@@ -761,3 +761,24 @@ Mt Rose: a reader asked about Mt Rose. USDA was slow that morning and those thre
 readings and no error. A gauge USDA answers empty is no longer kept for 30 minutes, and an area with a gauge that
 gave nothing waits for the next half hour and asks again, for up to an hour, then posts with what there is (a gauge
 broken for days mustn't stop the post). Gauges that answer with gaps don't hold it: some are patchy for days.
+
+## 2026-12-21: 80/20, from 30 days of real numbers
+
+From Nov 22 to Dec 21: 2,980 people, 4,505 page views (1,064 people the last week). Pass pages are 69% of views, the
+drive answer is what most people pick from the home page, and Facebook (63%) and Threads (21%) bring nearly every
+visit from outside. Idaho's passes (Lookout, Pine Creek, Sweetzer, Fourth of July, Lolo, Malad) drew more views than
+Washington's big four. What the numbers said to stop or move:
+
+- Instagram stories stopped: 716 in 30 days, about one view each, no follows, no profile visits, two visits to the
+  site, and the videos took the server's one core in a storm. The morning most-new-snow feed post stays, so the
+  account isn't empty.
+- Every Facebook and Threads link names its kind (`ref=fb-chains`, `fb-forecast`, `fb-snow`, `fb-top`, and `th-` the
+  same), so /stats shows which kind brings people. Chain changes are over half of Facebook's 26 posts a day and the
+  weakest on Threads (2.9 views a post, against 8.7 for snow on the way), but Idaho's chain round-ups may be what
+  fills Idaho's pass pages: cut them on visits, not guesses.
+- Home: the start box opens on "A drive" (154 went to a drive from home in 30 days, 36 to a place); only Mountain
+  passes and Ski areas show, the other seven lists (about 14 visits together) fold under "More lists". Near me
+  and All places (2 each), the install help (no installs) and the Powder day link (no visits) are off the home and
+  ski pages; their addresses still work.
+- A drive below freezing anywhere on the way is "Go prepared: watch for ice", not "Looks good" (Snohomish to Lake
+  Stevens on an icy morning).

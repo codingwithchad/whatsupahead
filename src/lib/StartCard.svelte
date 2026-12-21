@@ -19,13 +19,14 @@
 	} = $props();
 
 	const MODE_KEY = 'oscams:mode';
-	let mode = $state<'place' | 'drive'>('place');
+	// A drive first: from the home page about four in five people went to a drive, not a place (December 2026).
+	let mode = $state<'place' | 'drive'>('drive');
 	let locating = $state(false);
 	let error = $state('');
 
 	$effect(() => {
 		try {
-			if (localStorage.getItem(MODE_KEY) === 'drive') mode = 'drive';
+			if (localStorage.getItem(MODE_KEY) === 'place') mode = 'place';
 		} catch {
 			// remembering the last choice is optional
 		}
@@ -64,19 +65,19 @@
 	<div class="seg" role="tablist" aria-label="What do you want to see?">
 		<button
 			role="tab"
-			aria-selected={mode === 'place'}
-			class:on={mode === 'place'}
-			onclick={() => pick('place')}
-		>
-			One place
-		</button>
-		<button
-			role="tab"
 			aria-selected={mode === 'drive'}
 			class:on={mode === 'drive'}
 			onclick={() => pick('drive')}
 		>
 			A drive
+		</button>
+		<button
+			role="tab"
+			aria-selected={mode === 'place'}
+			class:on={mode === 'place'}
+			onclick={() => pick('place')}
+		>
+			One place
 		</button>
 	</div>
 

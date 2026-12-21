@@ -443,7 +443,7 @@ export function forecastText(
 	now = Date.now()
 ): string {
 	const link = (o: PassOutlook) => `${origin}${linkWith(o.href, ref)}`;
-	const follow = ref === 'fb' ? `\n\n${FOLLOW}` : '';
+	const follow = ref?.startsWith('fb') ? `\n\n${FOLLOW}` : '';
 	if (passes.length === 1) {
 		const o = passes[0];
 		return `🌨️ Snow on the way at ${o.name}: ${snowLine(o, now)}. ${crossWords(o, now)}\n\nThe best time to ${o.deadEnd ? 'drive up' : 'cross'}, hour by hour, and cameras: ${link(o)}${follow}`;

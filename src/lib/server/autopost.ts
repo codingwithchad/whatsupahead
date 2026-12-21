@@ -27,7 +27,6 @@ import { skiSnow } from './skiSnow';
 import { storyRun } from './instagram';
 import { threadRun } from './threads';
 import type { ThreadItem } from '../threads';
-import { CHAIN_STORIES, type StoryKind } from '../instagram';
 import { AREAS } from '../areas';
 import {
 	middle,
@@ -224,17 +223,16 @@ async function snowPosts(log: PostEntry[], now: number) {
 			name: spot.name,
 			kind: 'snow' as const,
 			state: spot.state,
-			text: `❄️ ${postText(spot, SITE, 'fb')}`
+			text: `❄️ ${postText(spot, SITE, 'fb-snow')}`
 		},
 		// Only cameras up on the mountain, or the card with the name: not a valley road under "Snowing".
 		picture: `${spot.preview}&near=1`,
-		stories: [`${spot.preview}&near=1&shape=story&news=snow`],
 		threads: [
 			{
 				key: spot.id,
 				kind: 'snow' as const,
 				name: spot.name,
-				text: `❄️ ${postText(spot, SITE, 'th')}`,
+				text: `❄️ ${postText(spot, SITE, 'th-snow')}`,
 				picture: `${spot.preview}&near=1&shape=tall&news=snow`
 			}
 		] as ThreadItem[]
@@ -266,24 +264,15 @@ async function chainPosts(log: PostEntry[], memory: Record<string, PassMemory>, 
 			kind: 'chains' as const,
 			state: group[0].state,
 			passes: group.map((c) => c.id),
-			text: chainText(group, SITE, 'fb')
+			text: chainText(group, SITE, 'fb-chains')
 		},
 		picture: `/og/search?place=${encodeURIComponent(group[0].place)}`,
-		// A story for each pass a rule came on or got worse at (not one coming off), its rule printed big.
-		stories: group
-			.filter((c) => c.to !== 'open')
-			.slice(0, CHAIN_STORIES)
-			.map((c) => ({
-				id: c.id,
-				name: c.name,
-				picture: `/og/search?place=${encodeURIComponent(c.place)}&shape=story&news=chains`
-			})),
 		// Threads: a post a pass, a reply under its earlier post when that is still up.
 		threads: group.map((c): ThreadItem => ({
 			key: c.id,
 			kind: 'chains',
 			name: c.name,
-			text: chainText([c], SITE, 'th'),
+			text: chainText([c], SITE, 'th-chains'),
 			picture: `/og/search?place=${encodeURIComponent(c.place)}&shape=tall&news=chains`,
 			rule: c.to
 		}))
@@ -314,21 +303,15 @@ async function forecastPosts(log: PostEntry[], now: number) {
 			name: group.map((o) => o.name).join(', '),
 			kind: 'forecast' as const,
 			state: group[0].state,
-			text: forecastText(group, SITE, 'fb', now)
+			text: forecastText(group, SITE, 'fb-forecast', now)
 		},
 		picture: group[0].preview,
-		// Snowiest first; each story says how much and when to go.
-		stories: group.slice(0, CHAIN_STORIES).map((o) => ({
-			id: o.id,
-			name: o.name,
-			picture: `${o.preview}&shape=story&news=forecast`
-		})),
 		threads: [
 			{
 				key: `forecast:${group[0].state ?? group[0].id}`,
 				kind: 'forecast' as const,
 				name: group.map((o) => o.name).join(', '),
-				text: forecastText(group, SITE, 'th', now),
+				text: forecastText(group, SITE, 'th-forecast', now),
 				picture: `${group[0].preview}&shape=tall`
 			}
 		] as ThreadItem[]
@@ -391,10 +374,9 @@ async function topSnowPosts(log: PostEntry[], now: number) {
 					name: area.name,
 					kind: 'top' as const,
 					state: null,
-					text: topSnowText(area, lines, SITE, 'fb')
+					text: topSnowText(area, lines, SITE, 'fb-top')
 				},
 				picture: `/og/top-snow/${area.id}`,
-				stories: [`/og/top-snow/${area.id}?shape=story`],
 				// Instagram's feed and Threads keep these, dated: the profile's history of snowy mornings.
 				feed: {
 					id: `feed:${area.id}:${new Date(now).toISOString().slice(0, 10)}`,
@@ -415,7 +397,7 @@ async function topSnowPosts(log: PostEntry[], now: number) {
 							area,
 							lines,
 							SITE,
-							'th',
+							'th-top',
 							dayName(now, timeZoneAt(middle(area).lat, middle(area).lon))
 						),
 						picture: `/og/top-snow/${area.id}?shape=tall&keep=1`
@@ -453,29 +435,11 @@ async function tick() {
 	const top = await part('top snow', () => topSnowPosts(log, now));
 	const sentTop = await send(key, top, now);
 	const entries = [...sentSnow, ...sentChains, ...sentForecast, ...sentTop];
-	// Instagram goes with the Facebook posts that went up (a failed one is tried again next time, and its story
-	// then). Rules coming off aren't stories; snow on the way is, so the quiet days before a storm aren't empty.
-	type Story = { id: string; name: string; kind: StoryKind; picture: string };
-	const stories: Story[] = [
-		...snow.flatMap((p, i) =>
-			sentSnow[i].error
-				? []
-				: p.stories.map((picture) => ({ ...p.entry, kind: 'snow' as const, picture }))
-		),
-		...chains.flatMap((p, i) =>
-			sentChains[i].error ? [] : p.stories.map((s) => ({ ...s, kind: 'chains' as const }))
-		),
-		...forecast.flatMap((p, i) =>
-			sentForecast[i].error ? [] : p.stories.map((s) => ({ ...s, kind: 'forecast' as const }))
-		),
-		...top.flatMap((p, i) =>
-			sentTop[i].error
-				? []
-				: p.stories.map((picture) => ({ ...p.entry, kind: 'top' as const, picture }))
-		)
-	].map(({ id, name, kind, picture }) => ({ id, name, kind, picture }));
+	// Instagram: only the morning's most new snow, in the feed. Stories (a story or a video with every post) stopped on
+	// 2026-12-21: 716 in 30 days had about one view each, no follows and two visits, and the videos used the server's
+	// one core in a storm.
 	const feed = top.flatMap((p, i) => (sentTop[i].error ? [] : [p.feed]));
-	await storyRun(stories, now, feed).catch((err) =>
+	await storyRun([], now, feed).catch((err) =>
 		console.warn(`[instagram] ${(err as Error).message}`)
 	);
 	// Threads too, with every kind (snow on the way as well), for the posts that went up.

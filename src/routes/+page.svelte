@@ -2,7 +2,6 @@
 	import Logo from '../lib/Logo.svelte';
 	import { APP_NAME, COVERAGE_SHORT, TAGLINE } from '../lib/brand';
 	import CollectionIcon from '../lib/CollectionIcon.svelte';
-	import InstallHelp from '../lib/InstallHelp.svelte';
 	import StartCard from '../lib/StartCard.svelte';
 	import StatusPill from '../lib/StatusPill.svelte';
 	import { loadRecents, type Recent } from '../lib/recents';
@@ -16,6 +15,9 @@
 	});
 
 	const SHOWN = 3;
+	// Mountain passes and ski areas: nearly every visit to a list (the rest fold under "More lists", which together had
+	// about 14 visits in 30 days to December 2026).
+	const MAIN_LISTS = 2;
 	const byId = $derived(new Map(data.places.map((p) => [p.id, p])));
 
 	// Only places this person looked at on this device; what is popular for one visitor is not for another.
@@ -32,6 +34,18 @@
 		recents.filter((r): r is Extract<Recent, { kind: 'search' }> => r.kind === 'search').slice(0, 4)
 	);
 </script>
+
+{#snippet tile(c: PageProps['data']['collections'][number])}
+	<a
+		class="collection"
+		href={c.id === 'passes' ? '/passes' : `/collections/${encodeURIComponent(c.id)}`}
+		title={c.blurb}
+	>
+		<CollectionIcon name={c.icon} />
+		<span class="collection-name">{c.name}</span>
+		<span class="collection-count">{c.places} places</span>
+	</a>
+{/snippet}
 
 <svelte:head><title>{APP_NAME}: {TAGLINE}</title></svelte:head>
 
@@ -101,28 +115,20 @@
 	{#if data.collections.length}
 		<h2 class="section-title">Explore</h2>
 		<nav class="collections" aria-label="Explore">
-			{#each data.collections as c (c.id)}
-				<a
-					class="collection"
-					href={c.id === 'passes' ? '/passes' : `/collections/${encodeURIComponent(c.id)}`}
-					title={c.blurb}
-				>
-					<CollectionIcon name={c.icon} />
-					<span class="collection-name">{c.name}</span>
-					<span class="collection-count">{c.places} places</span>
-				</a>
+			{#each data.collections.slice(0, MAIN_LISTS) as c (c.id)}
+				{@render tile(c)}
 			{/each}
-			<a class="collection utility" href="/places">
-				<CollectionIcon name="list" />
-				<span class="collection-name">All places</span>
-				<span class="collection-count">{data.places.length} to explore</span>
-			</a>
-			<a class="collection utility" href="/nearby">
-				<CollectionIcon name="pin" />
-				<span class="collection-name">Near me</span>
-				<span class="collection-count">closest places</span>
-			</a>
 		</nav>
+		{#if data.collections.length > MAIN_LISTS}
+			<details class="more-lists">
+				<summary>More lists</summary>
+				<nav class="collections" aria-label="More lists">
+					{#each data.collections.slice(MAIN_LISTS) as c (c.id)}
+						{@render tile(c)}
+					{/each}
+				</nav>
+			</details>
+		{/if}
 	{/if}
 
 	{#if shown.length}
@@ -144,6 +150,4 @@
 			{/each}
 		</nav>
 	{/if}
-
-	<InstallHelp />
 </main>

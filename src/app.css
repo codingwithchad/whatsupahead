@@ -810,6 +810,17 @@ button.wide {
 	padding-left: 18px;
 }
 
+/* Home: the lists few people open, folded under the two most used. */
+.more-lists {
+	margin-top: 10px;
+}
+.more-lists summary {
+	cursor: pointer;
+	color: var(--muted);
+	font-size: var(--fs-sm);
+	margin-bottom: 10px;
+}
+
 /* Featured drives */
 .drives {
 	display: grid;
@@ -3282,10 +3293,6 @@ main.updating .grid {
 .powder-go {
 	align-self: flex-start;
 	margin-top: 4px;
-	font-weight: 600;
-}
-.powder-link {
-	margin: 0.75rem 0 0;
 	font-weight: 600;
 }
 /* With a road closed on the way: the other way across, as a plain link under the answer. */
