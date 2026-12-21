@@ -51,7 +51,7 @@
 {#if !data.showingAll}
 	<p class="thinned">
 		Showing the nearest {data.cameras.length} of {data.totalCameras} cameras.
-		<a href="{more}r={data.radius}&all=1">Show all {data.totalCameras}</a>
+		<a href="{more}r={data.radius}&all=1" rel="nofollow">Show all {data.totalCameras}</a>
 	</p>
 {/if}
 

@@ -1,0 +1,11 @@
+{
+  "id": "pass-golconda",
+  "name": "Golconda Summit (I-80)",
+  "region": "Nevada",
+  "state": "Nevada",
+  "blurb": "Winnemucca to Battle Mountain and Elko",
+  "lat": 40.92097,
+  "lon": -117.39505,
+  "radius_miles": 10,
+  "collection": "passes"
+}

@@ -157,8 +157,8 @@ The three run on the same system, with the same developer API and the same limit
   a minute; **non-commercial use only** (they give "websites or apps that have subscriptions or display
   advertisements" as commercial); data under CC BY 4.0, so credit is required. Voluntary donations are fine.
 - **What we do:** at most 8,000 calls a day and 120 a minute; forecasts kept 10 to 30 minutes. The Facebook Page's
-  "snow on the way" check asks for every pass's summit every 3 hours (84 passes, under 700 calls a day; kept 30
-  minutes, so pass pages share them); its most-new-snow post asks for each ski area's rest-of-today snow at most
+  "snow on the way" check asks for every pass's summit and the Sea-Tac and Portland airports every 3 hours (91
+  places, under 750 calls a day; kept 30 minutes, so pass pages share them); its most-new-snow post asks for each ski area's rest-of-today snow at most
   once an hour in the morning (about 70 places, in one request). Credited on the About
   page and next to the snow forecasts. **If the site ever shows ads or sells a subscription, it needs an
   Open-Meteo paid plan first.**

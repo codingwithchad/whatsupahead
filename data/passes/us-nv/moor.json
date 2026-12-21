@@ -1,0 +1,21 @@
+{
+  "id": "moor",
+  "name": "Moor Summit",
+  "route": "I-80",
+  "connects": "Wells to West Wendover and Salt Lake City",
+  "group": "I-80 across Nevada",
+  "lat": 41.11282,
+  "lon": -114.81752,
+  "elevation_ft": 6166,
+  "place": "pass-moor",
+  "report": {
+    "source": "ndot",
+    "route": "I-80",
+    "radius_km": 3
+  },
+  "link": {
+    "label": "Nevada 511 road conditions",
+    "url": "https://www.nvroads.com/"
+  },
+  "road": "qf{xFjh~xT~eBa}DjQkRfg@c]|OmUp_AoaCbDgV_@ig@tBqSbUs`Ad]mx@jf@uo@pfFqeF|g@ob@uF{L_X`]wvFluFcVd\\oTdb@iNh_@_YzlA}B~Wd@jf@oCdRkbA~eCwM|Pwm@fb@gO~QybCrqFidPnkXiUvY{kCpeCsOb\\}SpdA}[jXiHvLgC`N}CdkAsTrx@kDpj@z@|X|F`f@bMr_@bEt`@hGfLb[~XzG~VeAdWgZhu@qDbStB~tBoAdh@kLrqAyGx`@ceF~kTwEnu@lArrE"
+}

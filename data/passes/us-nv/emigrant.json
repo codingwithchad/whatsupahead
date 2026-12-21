@@ -1,0 +1,21 @@
+{
+  "id": "emigrant",
+  "name": "Emigrant Summit",
+  "route": "I-80",
+  "connects": "Battle Mountain to Carlin and Elko",
+  "group": "I-80 across Nevada",
+  "lat": 40.65547,
+  "lon": -116.27561,
+  "elevation_ft": 6114,
+  "place": "pass-emigrant",
+  "report": {
+    "source": "ndot",
+    "route": "I-80",
+    "radius_km": 3
+  },
+  "link": {
+    "label": "Nevada 511 road conditions",
+    "url": "https://www.nvroads.com/"
+  },
+  "road": "ia`wFbvwhUzB_PnNnZnAiBvfB}nGfMgl@dG}w@rPoqHlDecBcAsr@qGwj@gKae@mKsZ}Re_@w_@kc@ecCekBm\\a_@yO_WqTqh@}wAc_F}Gw`@}Can@t@qvIsBwm@}J_t@y{BgwLe[ulCeBg^hNs}BvEc`@fKie@xUmn@|fB}jDbdA_nChFg^fPahDvDy]pkAs|Ejq@adDvBmWi@uT}DqSwa@_oAoJeaAkV_{@iCuo@ip@gaE}AccAwWyyAinBawE_Xa|AcJ}XeVo[qr@o^aYeZurAiuC_Lec@}AyZSobBo[ybBaFwc@_B}~C}WenEvBc`@lZ{yAzi@}qAdG{V|KaeBgBsV_m@s_Aw\\m~@gMkT_t@io@caBcw@kYcYwQcXilAsuCibAezEs}@ymCcnAekCgPeT{r@iq@uv@iuA_o@{q@eEsJyJao@"
+}

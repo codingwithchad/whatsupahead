@@ -1,0 +1,21 @@
+{
+  "id": "golconda",
+  "name": "Golconda Summit",
+  "route": "I-80",
+  "connects": "Winnemucca to Battle Mountain and Elko",
+  "group": "I-80 across Nevada",
+  "lat": 40.92097,
+  "lon": -117.39505,
+  "elevation_ft": 5145,
+  "place": "pass-golconda",
+  "report": {
+    "source": "ndot",
+    "route": "I-80",
+    "radius_km": 3
+  },
+  "link": {
+    "label": "Nevada 511 road conditions",
+    "url": "https://www.nvroads.com/"
+  },
+  "road": "ipiwFdgsfU`fAvxFjGdj@zAd`@g@~_JdB~a@zI~k@juAryEhVxk@p_@~j@dPfPd}BffBzYbYfQdWpQzb@|SpcAjEp{@kCtdBiRdgIaDhc@mGt`@e`Bl`G}Oh\\{SdRipBj}@cWzRwNxPqoc@bum@m~Il`Uo|@`vCkFhc@nEtaAgAv_@q_@fqAcEdZLd[|HlaASlRgE|Qeg@|`A{ErSHtU`Ltm@]t[qzBx~J}iFpeI}pFvtFcKhT{B`XbDpZf|EjjPjH|a@jm@|lFnGbYvd@`~@lMfPbpBrx@xSzQlOrWrI|YpWx{A`sAzjD|iBviIt~D~qLtPl_@ta@hg@peGb{EppZx{N|[pUhUp\\tNha@rwBfnLzFrd@tHqCxGpl@dTdkA"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "pequop",
+  "name": "Pequop Summit",
+  "route": "I-80",
+  "connects": "Wells to West Wendover and Salt Lake City",
+  "group": "I-80 across Nevada",
+  "lat": 41.07711,
+  "lon": -114.56592,
+  "elevation_ft": 6967,
+  "place": "pass-pequop",
+  "report": {
+    "source": "ndot",
+    "route": "I-80",
+    "radius_km": 3
+  },
+  "link": {
+    "label": "Nevada 511 road conditions",
+    "url": "https://www.nvroads.com/"
+  }
+}

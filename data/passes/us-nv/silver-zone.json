@@ -1,0 +1,21 @@
+{
+  "id": "silver-zone",
+  "name": "Silver Zone Pass",
+  "route": "I-80",
+  "connects": "Wells to West Wendover and Salt Lake City",
+  "group": "I-80 across Nevada",
+  "lat": 40.94357,
+  "lon": -114.36052,
+  "elevation_ft": 5940,
+  "place": "pass-silver-zone",
+  "report": {
+    "source": "ndot",
+    "route": "I-80",
+    "radius_km": 3
+  },
+  "link": {
+    "label": "Nevada 511 road conditions",
+    "url": "https://www.nvroads.com/"
+  },
+  "road": "enuyFpuzzTfIig@xLi}AwAosC~CiOdZou@rAuOg@wLeFkPk\\qZ{FqKyEcc@cLo[mG}m@C}\\hBeUhWmbAxHm{@`EoSxGwOrZgd@nQm~@zMe[nkCwfCjQqTthP_rXx^ix@"
+}

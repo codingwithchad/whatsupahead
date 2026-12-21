@@ -58,7 +58,11 @@
 			</div>
 			<nav class="radius" aria-label="Search radius">
 				{#each radii as r (r)}
-					<a href="{base}&r={r}" aria-current={r === data.radius ? 'true' : undefined}>{r} mi</a>
+					<a
+						href="{base}&r={r}"
+						rel="nofollow"
+						aria-current={r === data.radius ? 'true' : undefined}>{r} mi</a
+					>
 				{/each}
 			</nav>
 		</section>

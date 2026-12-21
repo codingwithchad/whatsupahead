@@ -1,0 +1,11 @@
+{
+  "id": "pass-moor",
+  "name": "Moor Summit (I-80)",
+  "region": "Nevada",
+  "state": "Nevada",
+  "blurb": "Wells to West Wendover and Salt Lake City",
+  "lat": 41.11282,
+  "lon": -114.81752,
+  "radius_miles": 10,
+  "collection": "passes"
+}

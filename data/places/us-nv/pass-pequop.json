@@ -1,0 +1,11 @@
+{
+  "id": "pass-pequop",
+  "name": "Pequop Summit (I-80)",
+  "region": "Nevada",
+  "state": "Nevada",
+  "blurb": "Wells to West Wendover and Salt Lake City",
+  "lat": 41.07711,
+  "lon": -114.56592,
+  "radius_miles": 10,
+  "collection": "passes"
+}

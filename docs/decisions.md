@@ -792,3 +792,14 @@ how much and when, with the cameras on the roads to the terminal (`ref=fb-airpor
 counts wet snow that melts on landing, and an inch is what shuts these roads. Only city airports where snow is rare;
 Spokane, Boise, Reno and Salt Lake City get snow all winter and their drivers are ready for it. Threads takes these
 down after 36 hours, like snow on the way at a pass.
+
+## 2026-12-21: Nevada's I-80 summits; distance links not followed
+
+- Five I-80 summits across Nevada (Golconda, Emigrant, Moor, Pequop, Silver Zone), for Reno to Salt Lake City and
+  Elko. Each summit is the highest point of NDOT's own road line for that stretch (heights from the summit signs;
+  Moor from the elevation model). Reports come from Nevada 511 like the other Nevada passes, but only the stretches
+  touching the summit (`radius_km: 3`): its stretches run 10 to 25 miles, and a wider reach would show the next
+  valley's report. Pequop has no road line (the routing wandered at every reach), so its cameras sort by distance.
+- Google listed about 1,480 pass and place pages "crawled, not indexed": all `?r=` distance and `&all=1` copies,
+  which already name the plain page as canonical. The distance and "Show all" links are now `nofollow`, so
+  Google's visits go to real pages.
