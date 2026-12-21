@@ -388,6 +388,11 @@
 				{:else}<p class="sub">{empty}</p>{/if}
 			</section>
 		{/snippet}
+		{@render table(
+			`Came from AI: ${data.picked.ai.reduce((a, [, n]) => a + Number(n), 0)}`,
+			data.picked.ai,
+			'Nobody yet (ChatGPT, Perplexity, Copilot, Gemini, Claude)'
+		)}
 		{@render table('Came from other sites', data.picked.sources)}
 		{@render table('Pages', data.picked.pages)}
 		{@render table('From the home page, people went to', data.picked.fromHome)}

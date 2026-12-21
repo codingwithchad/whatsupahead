@@ -53,6 +53,15 @@ describe('visit counter', () => {
 		});
 		expect(viewOf('/passes?ref=fb', 'https://whatsupahead.com/', false)?.source).toBeNull();
 		expect(viewOf('//evil.example/', null, true)).toBeNull();
+		// AI answers: by their address, or by ChatGPT's utm_source when its app sends none.
+		expect(viewOf('/passes/stevens', 'https://www.perplexity.ai/search/x', true)?.source).toBe(
+			'perplexity.ai'
+		);
+		expect(viewOf('/passes/stevens?utm_source=chatgpt.com', null, true)?.source).toBe(
+			'chatgpt.com'
+		);
+		expect(viewOf('/passes/stevens?utm_source=newsletter', null, true)?.source).toBeNull();
+		expect(viewOf('/passes/stevens?utm_source=chatgpt.com', null, false)?.source).toBeNull();
 		expect(viewOf('/stats', null, true)).toBeNull();
 	});
 
@@ -170,6 +179,8 @@ describe('siteName', () => {
 		expect(siteName('m.facebook.com')).toBe('facebook.com');
 		expect(siteName('out.reddit.com')).toBe('reddit.com');
 		expect(siteName('www.google.com')).toBe('google.com');
+		expect(siteName('gemini.google.com')).toBe('gemini.google.com');
+		expect(siteName('www.perplexity.ai')).toBe('perplexity.ai');
 		expect(siteName('www.example.org')).toBe('example.org');
 	});
 });

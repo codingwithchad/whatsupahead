@@ -4,7 +4,14 @@ import { threadLog } from '../../lib/server/threads';
 import { getCatalog } from '../../lib/server/catalog';
 import { azureMapsKey } from '../../lib/server/azureMaps';
 import { mapsUsage } from '../../lib/server/mapsBudget';
-import { dayOf, NO_COUNT_COOKIE, statsReady, statsReport, type Day } from '../../lib/server/stats';
+import {
+	AI_SITES,
+	dayOf,
+	NO_COUNT_COOKIE,
+	statsReady,
+	statsReport,
+	type Day
+} from '../../lib/server/stats';
 import type { Actions, PageServerLoad } from './$types';
 
 /** Sum the tables of several days and list them biggest first. */
@@ -96,6 +103,12 @@ export const load: PageServerLoad = async ({ url, cookies, setHeaders }) => {
 			),
 			flows: total(picked, (d) => d.flows),
 			sources: total(picked, (d) => d.sources),
+			// People an AI answer sent (ChatGPT, Perplexity...), all of them, not only the top 15 sites.
+			ai: total(
+				picked,
+				(d) => Object.fromEntries(Object.entries(d.sources).filter(([k]) => AI_SITES.includes(k))),
+				AI_SITES.length
+			),
 			events: total(picked, (d) => d.events),
 			searches: picked.reduce(
 				(a, d) => ({

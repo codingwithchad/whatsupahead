@@ -153,8 +153,28 @@ export function isPerson(userAgent: string): boolean {
 	return Boolean(userAgent) && !NOT_A_PERSON.test(userAgent);
 }
 
+/**
+ * AI assistants that link to the pages they answer from. DuckDuckGo isn't here: its AI answers and its search
+ * results come from the same address, and search is most of it.
+ */
+export const AI_SITES = [
+	'chatgpt.com',
+	'chat.openai.com',
+	'perplexity.ai',
+	'copilot.microsoft.com',
+	'gemini.google.com',
+	'claude.ai',
+	'meta.ai',
+	'you.com',
+	'phind.com',
+	'grok.com',
+	'chat.mistral.ai'
+];
+
 /** One name per site: l.facebook.com and m.facebook.com are Facebook, out.reddit.com is Reddit. */
 export function siteName(host: string): string {
+	const bare = host.replace(/^(www|m|mobile)\./, '');
+	if (AI_SITES.includes(bare)) return bare;
 	const known = host.match(
 		/(?:^|\.)(facebook\.com|reddit\.com|google\.[a-z.]+|bing\.com|t\.co|nextdoor\.com)$/
 	);
@@ -348,6 +368,10 @@ export function viewOf(
 	// app it was opened in (Facebook's, Instagram's) sends no referrer. Only a short word, never anything personal.
 	const tag = first ? url.searchParams.get('ref') : null;
 	if (tag && /^[a-z0-9-]{1,20}$/i.test(tag)) source = `${tag.toLowerCase()} (tagged link)`;
+	// ChatGPT and others add ?utm_source=chatgpt.com to their links, which names them even when their app sends no
+	// referrer.
+	const utm = first && !source ? url.searchParams.get('utm_source')?.toLowerCase() : null;
+	if (utm && AI_SITES.includes(utm.replace(/^www\./, ''))) source = utm.replace(/^www\./, '');
 	return { ...page, from, source };
 }
 
