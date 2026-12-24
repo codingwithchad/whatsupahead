@@ -166,6 +166,12 @@ const summitHourly = (pass: CrossingStop['pass']) =>
 		return place.hourly;
 	});
 
+/** The same forecast's snow, hour by hour. */
+export async function summitSnow(pass: CrossingStop['pass']) {
+	const hourly = await summitHourly(pass);
+	return { times: hourly.time.map((t) => Date.parse(`${t}:00Z`)), snowfall: hourly.snowfall };
+}
+
 /**
  * "Best time to cross": the summit forecasts for each time you could leave in the next day, so you can see whether
  * a storm comes before, while or after you'd cross, and when to leave to miss it (looked up at 10 PM: "leave before

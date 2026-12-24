@@ -4,7 +4,7 @@ import regular from './fonts/inter-latin-400.woff?inline';
 import bold from './fonts/inter-latin-700.woff?inline';
 import mark from '../markPaths.txt?raw';
 import { DEFAULT_TIME_ZONE } from '../regions';
-import { sceneSvg, stillFlakes } from './scene';
+import { lightsSvg, sceneSvg, stillFlakes } from './scene';
 
 // The pictures shown when someone shares a link (Facebook, messages): 1200 by 630, a camera picture (or a few,
 // or a map of the drive) on the left and the name, what it is, the picture credit and our address on the right.
@@ -361,6 +361,8 @@ export interface Card {
 	ranking?: Ranking;
 	/** Tall cards only: snow is really falling or has just fallen there, so the card may show it falling. */
 	snowing?: boolean;
+	/** Ranked lists only: Christmas lights along the top. */
+	lights?: boolean;
 }
 
 export interface Ranking {
@@ -775,7 +777,7 @@ async function rankingLayers(card: Card, ranking: Ranking, shape: TallShape): Pr
 	const { width: W, height: H, top, bottom } = frame(shape);
 	const story = shape === 'story';
 	const w = W - 2 * PAD;
-	const svg = [brand(top)];
+	const svg = [brand(top), ...(card.lights ? [lightsSvg(W)] : [])];
 	const size = Math.min(116, (116 * w) / textWidth(ranking.heading, 116, 'bold'));
 	let y = top + (story ? 210 : 196);
 	svg.push(text(ranking.heading, PAD, y, size, '#ffffff', 'bold'));

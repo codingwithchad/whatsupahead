@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { track } from './track';
 	import { ago } from './format';
+	import { tellsTime, unknownTime } from './pictureTime';
 	import type { Camera } from './types';
 
 	// The picture or live player for one camera, kept fresh. Used by the camera cards and by the full-screen viewer.
@@ -47,16 +48,17 @@
 	async function loadAge() {
 		if (!isImage) return;
 		let next: string | null = null;
-		try {
-			const res = await fetch(`/api/cameras/${encodeURIComponent(camera.id)}/age`);
-			if (res.ok) {
-				const body = await res.json();
-				next = body.modified;
-				providerUrl = body.url;
+		if (tellsTime(camera.source))
+			try {
+				const res = await fetch(`/api/cameras/${encodeURIComponent(camera.id)}/age`);
+				if (res.ok) {
+					const body = await res.json();
+					next = body.modified;
+					providerUrl = body.url;
+				}
+			} catch {
+				// age is a nice-to-have; ignore failures
 			}
-		} catch {
-			// age is a nice-to-have; ignore failures
-		}
 		// The first answer describes the picture already shown; after that, a new time means a new picture.
 		if (next && modified && next !== modified) version = Date.parse(next);
 		else if (!next && modified === null) version = Math.floor(Date.now() / refreshMs);
@@ -118,7 +120,7 @@
 		/>
 	{/if}
 	{#if age}<span class="age" class:stale>{stale ? 'Old picture · ' : ''}{age}</span>
-	{:else if checked && !failed}<span class="age unknown">Time unknown</span>{/if}
+	{:else if checked && !failed}<span class="age unknown">{unknownTime(camera.source)}</span>{/if}
 {/snippet}
 
 {#if view && onopen}

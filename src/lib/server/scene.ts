@@ -118,6 +118,20 @@ ${trees}
 </g></svg>`;
 }
 
+/** A string of Christmas lights along the top of a picture, drawn over it. */
+export function lightsSvg(width: number): string {
+	const y = (x: number) => 4 + 16 * Math.abs(Math.sin((x / BASE_W) * Math.PI * 4));
+	const colours = ['#ff5a4e', '#ffc93c', '#4fd07a', '#5bb8ff'];
+	const wire: Point[] = [];
+	for (let x = 0; x <= width; x += 6) wire.push([x, y(x)]);
+	let out = `<path d="M${line(wire)}" fill="none" stroke="#0a2a1c" stroke-width="4"/>`;
+	for (let i = 0; 22 + i * 45 < width; i++) {
+		const at = `cx="${22 + i * 45}" cy="${(y(22 + i * 45) + 10).toFixed(1)}"`;
+		out += `<circle ${at} r="16" fill="${colours[i % 4]}" opacity=".28"/><ellipse ${at} rx="7" ry="10" fill="${colours[i % 4]}"/>`;
+	}
+	return out;
+}
+
 /** Room at each side, so a sheet can sway without showing its edge. */
 export const SWAY_ROOM = 60;
 

@@ -33,6 +33,8 @@ import { getCatalog } from './catalog';
 import { crossingTimes } from './crossing';
 import { allPassReports } from './passes';
 import { snowingNow } from './snowing';
+import { homePasses, homeWords } from './driveHome';
+import { driveHomeDue, driveHomeText } from '../driveHome';
 import { skiSnow } from './skiSnow';
 import { storyRun } from './instagram';
 import { threadRun } from './threads';
@@ -444,6 +446,43 @@ async function nowAndThenPosts(log: PostEntry[], now: number) {
 	return posts;
 }
 
+/** Early on a holiday morning, once: the big passes, and whether today or tomorrow has less snow for the drive home. */
+async function driveHomePosts(log: PostEntry[], now: number) {
+	const day = localDay(now, PAGE_TZ);
+	const hour = Number(
+		new Intl.DateTimeFormat('en-US', {
+			timeZone: PAGE_TZ,
+			hour: 'numeric',
+			hourCycle: 'h23'
+		}).format(now)
+	);
+	if (!driveHomeDue(log, day, hour)) return [];
+	const passes = await homePasses(now);
+	const words = homeWords(now, 'long');
+	const id = `drive-home:${day}`;
+	return [
+		{
+			entry: {
+				id,
+				name: 'The drive home',
+				kind: 'forecast' as const,
+				state: null,
+				text: driveHomeText(passes, words, SITE, 'fb-christmas')
+			},
+			picture: '/og/drive-home',
+			threads: [
+				{
+					key: id,
+					kind: 'forecast' as const,
+					name: 'The drive home',
+					text: driveHomeText(passes, words, SITE, 'th-christmas', true),
+					picture: '/og/drive-home'
+				}
+			] as ThreadItem[]
+		}
+	];
+}
+
 /** The gauges are read for this at most once an hour (the ski areas page keeps them for 30 minutes too). */
 const TOP_EVERY = HOUR;
 let topAt = 0;
@@ -560,6 +599,8 @@ async function tick() {
 	const sentForecast = await send(key, forecast, now);
 	const airport = await part('airport', () => airportPosts(log, now));
 	const sentAirport = await send(key, airport, now);
+	const home = await part('drive home', () => driveHomePosts(log, now));
+	const sentHome = await send(key, home, now);
 	const top = await part('top snow', () => topSnowPosts(log, now));
 	const sentTop = await send(key, top, now);
 	const nowAndThen = await part('now and then', () => nowAndThenPosts(log, now));
@@ -569,6 +610,7 @@ async function tick() {
 		...sentChains,
 		...sentForecast,
 		...sentAirport,
+		...sentHome,
 		...sentTop,
 		...sentNowAndThen
 	];
@@ -586,6 +628,7 @@ async function tick() {
 		...chains.flatMap((p, i) => (sentChains[i].error ? [] : p.threads)),
 		...forecast.flatMap((p, i) => (sentForecastOk[i] ? p.threads : [])),
 		...airport.flatMap((p, i) => (sentAirport[i].error ? [] : p.threads)),
+		...home.flatMap((p, i) => (sentHome[i].error ? [] : p.threads)),
 		...top.flatMap((p, i) => (sentTop[i].error ? [] : p.threads))
 	];
 	await threadRun(

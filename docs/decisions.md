@@ -839,3 +839,15 @@ stopped working.
 - Since about 2026-12-06 Idaho 511's and Nevada 511's firewall answers our server's address "Request blocked" for
   pictures. Visitors' browsers still load them straight from the state; only previews, posts and the replay go
   without. We don't go around the block: the way back is to ask the states.
+
+## 2026-12-24: The time is on the picture; a Christmas drive-home post
+
+- Idaho 511, Nevada 511 and UDOT Traffic say a picture changed the moment you ask, every time, so Utah's cameras read
+  "just now" even when offline (and Idaho's "Time unknown", as our server is blocked). We stopped asking. Idaho, Boise
+  and Utah print the time on the picture, so the label is "Time is on the picture"; Nevada prints none and stays "Time
+  unknown". Idaho's top line is the camera's own clock: Pacific in the north, beside a Mountain time at the bottom.
+- Christmas morning at 6 AM Pacific the Page and Threads get one post about the drive home: eight big passes, and
+  whether today or Saturday has less snow at each summit (`src/lib/driveHome.ts`, `/og/drive-home`, `ref=fb-christmas`).
+  The server writes it from that morning's forecasts and reports. No post without a full Saturday forecast or with more
+  than one pass missing; it tries again each half hour until noon. Other holidays: add the day to `DRIVE_HOME_DAYS`
+  and change the greeting.
