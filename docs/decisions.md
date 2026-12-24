@@ -829,3 +829,13 @@ The owner's rule for the tip jar: salt and pepper, not the main course.
 With stories stopped, the Instagram section on `/stats` (the log and the averages by kind) came off the page. The
 morning most-new-snow feed post still goes up, and the daily health check still reports a failed one or a key that
 stopped working.
+
+## 2026-12-24: Oregon's temperatures are Celsius; Idaho and Nevada block our server's picture requests
+
+- ODOT's crew reports give air temperature in °C without saying so (Rice Hill's "10" on a mild day; Siskiyou's
+  "-1" beside a 36°F forecast). Oregon passes had shown it as °F since they were added, so a pass at 34°F read 1°F.
+  Its snow depths are inches (they match the USDA gauges at Mount Hood and Santiam Junction), and -1 means none given.
+- A Threads post that no longer exists counts as taken down; it had failed the health check every day.
+- Since about 2026-12-06 Idaho 511's and Nevada 511's firewall answers our server's address "Request blocked" for
+  pictures. Visitors' browsers still load them straight from the state; only previews, posts and the replay go
+  without. We don't go around the block: the way back is to ask the states.

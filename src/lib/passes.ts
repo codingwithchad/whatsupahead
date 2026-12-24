@@ -341,7 +341,9 @@ export interface OdotRwReport {
 		'start-location'?: { 'start-lat'?: number; 'start-long'?: number };
 		'end-location'?: { 'end-lat'?: number; 'end-long'?: number };
 	};
+	/** In °C, though nothing in the feed says so (its snow depths are inches). */
 	'air-temperature'?: number | null;
+	/** In inches; -1 when the crew gave none. */
 	'adjacent-snow-depth'?: number | null;
 	'weather-conditions'?: { 'weather-id'?: number };
 	'road-conditions'?: { 'road-cond-id'?: number };
@@ -476,7 +478,11 @@ export function odotPassReport(
 	const depth = latest?.['adjacent-snow-depth'];
 	const road = closures.length
 		? (closures[0].headline ?? '').trim()
-		: [roadCond, depth ? `${depth} in of snow beside the road` : null, latest?.comments?.trim()]
+		: [
+				roadCond,
+				depth && depth > 0 ? `${depth} in of snow beside the road` : null,
+				latest?.comments?.trim()
+			]
 				.filter(Boolean)
 				.join('. ');
 	if (closures.length) status = 'closed';
@@ -488,7 +494,10 @@ export function odotPassReport(
 		restrictions,
 		road,
 		weather: ODOT_WEATHER[latest?.['weather-conditions']?.['weather-id'] ?? 0] ?? '',
-		tempF: typeof latest?.['air-temperature'] === 'number' ? latest['air-temperature'] : null,
+		tempF:
+			typeof latest?.['air-temperature'] === 'number'
+				? Math.round((latest['air-temperature'] * 9) / 5 + 32)
+				: null,
 		advisory: false,
 		updated: time(latest?.['entry-time']) ?? time(closures[0]?.['update-time'])
 	};

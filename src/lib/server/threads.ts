@@ -121,9 +121,18 @@ async function readNumbers(media: string): Promise<ThreadNumbers> {
 	};
 }
 
+/**
+ * A post deleted by hand, or whose deletion went through without an answer, is down: nothing left to take down.
+ * Only this exact answer counts; a missing permission or a refused key says something else.
+ */
+export const alreadyGone = (message: string) =>
+	/object with id '\d+' does not exist/i.test(message);
+
 async function takeDown(e: ThreadEntry) {
 	for (const id of [...e.replies].reverse()) await call(`/${id}`, {}, 'DELETE').catch(() => null);
-	await call(`/${e.media}`, {}, 'DELETE');
+	await call(`/${e.media}`, {}, 'DELETE').catch((err: Error) => {
+		if (!alreadyGone(err.message)) throw err;
+	});
 }
 
 /**

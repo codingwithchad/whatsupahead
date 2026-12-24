@@ -161,7 +161,7 @@ describe('Oregon pass reports (ODOT)', () => {
 			'route-id': 'US20',
 			'start-location': { 'start-lat': 44.42, 'start-long': -121.85 }
 		},
-		'air-temperature': 28,
+		'air-temperature': -2.2,
 		'weather-conditions': { 'weather-id': 7 },
 		'road-conditions': { 'road-cond-id': 6 },
 		'driving-restriction': { 'restriction-id': 'C' },
@@ -181,6 +181,17 @@ describe('Oregon pass reports (ODOT)', () => {
 		expect(r.weather).toBe('Snow flurries');
 		expect(r.tempF).toBe(28);
 		expect(r.restrictions[0].direction).toBe('Santiam Pass');
+	});
+
+	it("turns ODOT's Celsius into Fahrenheit, and leaves out a snow depth of -1 (none given)", () => {
+		const read = (c: number, depth: number) =>
+			odotPassReport(santiam, [rw({ 'air-temperature': c, 'adjacent-snow-depth': depth })], [], {
+				now
+			});
+		expect(read(0, -1).tempF).toBe(32);
+		expect(read(1.7, -1).tempF).toBe(35);
+		expect(read(0, -1).road).toBe('Packed snow');
+		expect(read(0, 33).road).toBe('Packed snow. 33 in of snow beside the road');
 	});
 
 	it('reads "carry chains" as traction, and no restriction as open', () => {
