@@ -29,6 +29,8 @@ export interface ThreadItem {
 	picture: string;
 	/** A chain post's rule, to tell when it no longer holds. */
 	rule?: string;
+	/** Only worth saying under the earlier post (a rule easing): no new thread for it. */
+	replyOnly?: boolean;
 }
 
 export interface ThreadEntry {

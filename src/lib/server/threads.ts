@@ -171,8 +171,8 @@ export async function threadRun(
 			await reply(thread, { ...item, text: `🔄 ${item.text}` });
 			continue;
 		}
-		// "No more restrictions" only matters under the post that said there were some.
-		if (item.rule === 'open') continue;
+		// "No more restrictions" or "Easing" only matters under the post that said there were some.
+		if (item.replyOnly) continue;
 		const entry: ThreadEntry = {
 			key: item.key,
 			kind: item.kind,

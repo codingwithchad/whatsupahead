@@ -9,8 +9,10 @@ import {
 	pickForecasts,
 	passOutlook,
 	pickPosts,
-	postsToUpdate,
-	updatePost,
+	queueUpdates,
+	updatesToSend,
+	worse,
+	type ChainChange,
 	type PassMemory,
 	type PassOutlook,
 	type PostEntry,
@@ -195,6 +197,22 @@ async function editPost(key: { page: string; token: string }, post: string, mess
 		throw new Error(body.error?.message ?? `Facebook answered ${res.status}`);
 }
 
+/** Puts the waiting updates on the Page. Once Facebook says "too often", the rest wait for the next run. */
+async function sendUpdates(key: { page: string; token: string }, log: PostEntry[]) {
+	for (const e of updatesToSend(log))
+		try {
+			await editPost(key, e.post!, e.text);
+			delete e.updateTries;
+			delete e.updateError;
+			console.log(`[autopost] updated ${e.id}`);
+		} catch (err) {
+			e.updateTries = (e.updateTries ?? 0) + 1;
+			e.updateError = (err as Error).message;
+			console.warn(`[autopost] update ${e.id}: ${e.updateError}`);
+			if (/limit/i.test(e.updateError)) break;
+		}
+}
+
 /** Posts each entry's picture with its text (or only notes it, without the Page's key), and returns the entries. */
 async function send(
 	key: { page: string; token: string } | null,
@@ -251,11 +269,11 @@ async function snowPosts(log: PostEntry[], now: number) {
 	}));
 }
 
-/** Chain rules that changed on a pass, one post a state. Updates `memory`. */
-async function chainPosts(log: PostEntry[], memory: Record<string, PassMemory>, now: number) {
+/** The passes whose chain rules changed. Updates `memory`. */
+async function chainNews(memory: Record<string, PassMemory>, now: number) {
 	const { passes } = getCatalog();
 	const reports = await allPassReports(passes);
-	const changes = chainChanges(
+	return chainChanges(
 		passes.map((p) => ({
 			id: p.id,
 			name: p.name,
@@ -268,7 +286,22 @@ async function chainPosts(log: PostEntry[], memory: Record<string, PassMemory>, 
 		memory,
 		now
 	);
-	return pickChains(changes, log, now).map((group) => ({
+}
+
+/** Threads: a post a pass, or a reply under its earlier post when that is still up. Easing is only ever a reply. */
+const chainThread = (c: ChainChange): ThreadItem => ({
+	key: c.id,
+	kind: 'chains',
+	name: c.name,
+	text: chainText([c], SITE, 'th-chains'),
+	picture: `/og/search?place=${encodeURIComponent(c.place)}&shape=tall&news=chains`,
+	rule: c.to,
+	replyOnly: !worse(c)
+});
+
+/** Chain rules that went on or got stricter, one post a state. */
+const chainPosts = (changes: ChainChange[], log: PostEntry[], now: number) =>
+	pickChains(changes, log, now).map((group) => ({
 		group,
 		entry: {
 			id: group.length === 1 ? group[0].id : `chains:${group[0].state}`,
@@ -279,17 +312,8 @@ async function chainPosts(log: PostEntry[], memory: Record<string, PassMemory>, 
 			text: chainText(group, SITE, 'fb-chains')
 		},
 		picture: `/og/search?place=${encodeURIComponent(group[0].place)}`,
-		// Threads: a post a pass, a reply under its earlier post when that is still up.
-		threads: group.map((c): ThreadItem => ({
-			key: c.id,
-			kind: 'chains',
-			name: c.name,
-			text: chainText([c], SITE, 'th-chains'),
-			picture: `/og/search?place=${encodeURIComponent(c.place)}&shape=tall&news=chains`,
-			rule: c.to
-		}))
+		threads: group.map(chainThread)
 	}));
-}
 
 /** Summit forecasts for every pass every three hours (Open-Meteo, one call a pass, kept for the pass pages too). */
 const FORECAST_EVERY = 3 * HOUR;
@@ -591,7 +615,9 @@ async function tick() {
 	const log = readLog();
 	const memory = readMemory();
 	const key = pageKey();
-	const chains = await part('chains', () => chainPosts(log, memory, now));
+	const changes = await part('chains', () => chainNews(memory, now));
+	const eased = changes.filter((c) => !worse(c));
+	const chains = chainPosts(changes.filter(worse), log, now);
 	const snow = await part('snow', () => snowPosts(log, now));
 	const sentSnow = await send(key, snow, now);
 	const sentChains = await send(key, chains, now);
@@ -626,6 +652,7 @@ async function tick() {
 	const threads: ThreadItem[] = [
 		...snow.flatMap((p, i) => (sentSnow[i].error ? [] : p.threads)),
 		...chains.flatMap((p, i) => (sentChains[i].error ? [] : p.threads)),
+		...eased.map(chainThread),
 		...forecast.flatMap((p, i) => (sentForecastOk[i] ? p.threads : [])),
 		...airport.flatMap((p, i) => (sentAirport[i].error ? [] : p.threads)),
 		...home.flatMap((p, i) => (sentHome[i].error ? [] : p.threads)),
@@ -654,29 +681,17 @@ async function tick() {
 		},
 		now
 	).catch((err) => console.warn(`[threads] ${(err as Error).message}`));
-	// A chain change is posted once it went up (or would have, in a dry run); a failed one is tried again.
-	for (const { group, entry } of chains)
-		if (!entries.find((e) => e.kind === 'chains' && e.id === entry.id)?.error)
-			for (const c of group) memory[c.id].posted = c.to;
-	// Someone may see Tuesday's "chains required" on Friday: once the new post is up, the earlier post about each pass
-	// gets the change at its top. A failed update is noted on /stats; the new post still stands.
-	for (const { group, entry } of chains) {
-		const sent = entries.find((e) => e.kind === 'chains' && e.id === entry.id);
-		if (!key || !sent?.post) continue;
-		for (const { entry: old, changes } of postsToUpdate(group, log, now)) {
-			const next = updatePost(old, changes, now);
-			try {
-				await editPost(key, old.post!, next.text);
-				Object.assign(old, next, { updateError: undefined });
-				console.log(`[autopost] updated ${old.id}`);
-			} catch (err) {
-				old.updateError = (err as Error).message;
-				console.warn(`[autopost] update ${old.id}: ${old.updateError}`);
-			}
-		}
-	}
+	// A chain change is posted once it went up (or would have, in a dry run); a failed one is tried again. Easing has
+	// no post of its own.
+	const news = [...eased, ...chains.filter((_, i) => !sentChains[i].error).flatMap((p) => p.group)];
+	for (const c of news) memory[c.id].posted = c.to;
+	// Someone may see Tuesday's "chains required" on Friday: the earlier posts about each pass get the change at their
+	// top. For easing that is the only place it is said, so a refused update is tried again.
+	if (key) queueUpdates(news, log, now);
+	const updates = key ? updatesToSend(log).length : 0;
+	if (key && updates) await sendUpdates(key, log);
 	saveMemory(memory);
-	if (entries.length) saveLog(keepRecent([...log, ...entries], now));
+	if (entries.length || updates) saveLog(keepRecent([...log, ...entries], now));
 }
 
 /**

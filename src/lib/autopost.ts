@@ -29,6 +29,8 @@ export interface PostEntry {
 	original?: string;
 	/** Why the last update didn't go up. */
 	updateError?: string;
+	/** Set while `text` has an update Facebook doesn't show yet: how many times it was refused. */
+	updateTries?: number;
 	dry: boolean;
 	error?: string;
 }
@@ -201,7 +203,8 @@ const LIFTED: Record<Rule, string> = {
 	traction: '',
 	open: ''
 };
-const worse = (c: ChainChange) => RULES.indexOf(c.to) < RULES.indexOf(c.from);
+/** Rules going on or getting stricter get a post of their own; easing only updates the earlier posts. */
+export const worse = (c: ChainChange) => RULES.indexOf(c.to) < RULES.indexOf(c.from);
 const sentence = (s: string) =>
 	s
 		.trim()
@@ -301,6 +304,21 @@ export function updatePost(
 	const original = entry.original ?? entry.text;
 	return { updates, original, text: [...updates, original].join('\n\n') };
 }
+
+/** A refused update is tried again each half hour, for a day. */
+const UPDATE_TRIES = 48;
+
+/** Puts the changes at the top of the earlier posts about their passes, to go up with `updatesToSend`. */
+export function queueUpdates(changes: ChainChange[], all: PostEntry[], now: number) {
+	for (const { entry, changes: its } of postsToUpdate(changes, all, now))
+		Object.assign(entry, updatePost(entry, its, now), { updateTries: 0 });
+}
+
+/** The posts whose newest update isn't on Facebook yet, the newest post first (the one most people still see). */
+export const updatesToSend = (all: PostEntry[]): PostEntry[] =>
+	all
+		.filter((e) => e.post && e.updateTries !== undefined && e.updateTries < UPDATE_TRIES)
+		.sort((a, b) => b.at - a.at);
 
 // ---- Snow on the way over the passes -------------------------------------------------------------------------
 
@@ -521,12 +539,13 @@ export function airportText(
 const NEWS: PostKind[] = ['snow', 'chains', 'forecast', 'airport'];
 const DAY = 24 * HOUR;
 /**
- * A big storm: this many news posts in three days. Across six states the Page posts 15 to 36 a day all winter
- * (December 2026), so a storm is a busy stretch, not any post at all: 75 in three days was its busiest few days.
+ * A big storm: this many news posts in three days. Across six states the Page posts all winter, so a storm is a busy
+ * stretch, not any post at all: without the easing posts, December 2026 had 38 to 57 in three days, and 60 to 75 in
+ * its two storms.
  */
-export const STORM_POSTS = 75;
+export const STORM_POSTS = 60;
 /** The storm is over: a half day this calm after it. */
-export const CALM_POSTS = 8;
+export const CALM_POSTS = 6;
 /** A coffee is salt, not the meal: at most one thank-you in two weeks. */
 const THANKS_SPACING = 14 * DAY;
 

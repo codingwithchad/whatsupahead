@@ -43,7 +43,7 @@ the services behind them. When a rule here and the code disagree, the rule wins:
 | NOAA tides, buoys, river gauges; FAA; USGS; NPS; Census | None | None published (US government) | Kept 2 minutes to a day | NPS, USGS: yes |
 | YouTube Data API (scripts only) | Key | Daily quota | Run by hand | Embeds only |
 | IndexNow (script only) | Our own key file | None to speak of | Run by hand after big changes | n/a |
-| Facebook Graph API (our own Page) | Page key | Meta's platform terms; posts only to our own Page | Snow: 3 a day in each state, 2 hours apart, 10 a day in all; chains: 1 an hour in a state; snow on the way: 1 a day in a state; most new snow: 1 a morning in each mountain area | Pictures follow the link-preview rules |
+| Facebook Graph API (our own Page) | Page key | Meta's platform terms; posts only to our own Page | Snow: 3 a day in each state, 2 hours apart, 10 a day in all; chains (going on or stricter): 1 an hour in a state; snow on the way: 1 a day in a state; most new snow: 1 a morning in each mountain area | Pictures follow the link-preview rules |
 | Instagram API (our own account) | Instagram key (`INSTAGRAM_TOKEN`, 60 days, renewed by hand monthly) | Meta's platform terms; Instagram allows 100 posts a day from the API | A feed post each morning with 3 in or more, which stays up, so it shows only cameras whose past pictures we may keep (no ODOT); its numbers read every 6 hours for a week (stories stopped 2026-12-21) | Pictures follow the link-preview rules; the news and our address are printed on them |
 | Threads API (our own account) | Threads key (`THREADS_TOKEN`, 60 days, renewed by hand monthly) | Meta's platform terms; Threads allows 250 posts and 1,000 replies a day from the API, 500 characters a post | A post with each Facebook post (one a pass for chain posts); a pass's next change or snow still falling (at most every 6 hours, 4 a thread) is a reply; news comes down after 36 to 48 hours; numbers read every 6 hours for a week | Pictures follow the link-preview rules |
 
@@ -247,12 +247,13 @@ The three run on the same system, with the same developer API and the same limit
   own Page). Without them it only notes what it would post, on /stats.
 - **What we do:** checks every half hour, day and night. Snow: only a spot snowing now with 3 inches or more today;
   in each state at most 3 posts a day, 2 hours apart (different states go out together); 10 a day in all; the same
-  spot once in 3 days. Chains: a pass's chain rule changing (held half an hour), one post an hour in each state with
-  every pass that changed, 8 a day. Snow on the way: passes with 2 inches or more forecast at the summit in the
+  spot once in 3 days. Chains: a pass's chain rule going on or getting stricter (held half an hour), one post an hour
+  in each state with every pass that changed, 8 a day; a rule easing or lifted gets no post. Snow on the way: passes with 2 inches or more forecast at the summit in the
   next day, one post a day in each state naming up to 4, each with when to cross and its link. Most new snow: each
   mountain area (`data/areas.json`) once a morning, 6 AM to noon there, one area each half hour, only when its
-  snowiest ski area has 3 inches or more. When a pass's rule changes again within a week, its earlier post is
-  edited to put the update at its top (`pages_manage_posts` allows editing our own posts). The picture is a
+  snowiest ski area has 3 inches or more. When a pass's rule changes again within a week, its earlier posts are
+  edited to put the update at their top (`pages_manage_posts` allows editing our own posts). Facebook limits how often
+  a Page posts and edits without giving a number: when it says so, the edits wait for the next half hour. The picture is a
   link-preview picture, so only sources allowed in previews appear, each credited on it.
 
 ### IndexNow (search engines)

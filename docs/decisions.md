@@ -864,3 +864,15 @@ stopped working.
 - "Best time to cross" links are to the quarter hour and nofollow; the drive page puts the time back on the half hour.
 - Azure's Weather Along Route looks 120 minutes ahead; we had read it as hours, so 513 of the 900 calls were refused
   and still counted. Drives that end later than that go straight to Open-Meteo.
+
+## 2026-12-26: No Facebook post when chain rules ease
+
+- On December 26 Facebook refused an edit: "We limit how often you can post, comment or do other things". The Page had
+  made 236 posts in seven days, 123 of them chain changes, which brought about 2 visits each against 5 for snow on the
+  way. 51 of the 123 only said that rules had eased or been lifted.
+- Now only a rule going on or getting stricter gets a post. When it eases, the earlier posts about the pass from the
+  last week get the update at their top, as before, and on Threads a reply under its post, never a new one.
+- That update is now the only place the Page says chains are off, so a refused one is tried again every half hour for
+  a day (it used to be dropped), and a "too often" answer stops the run's other edits until the next one.
+- With fewer posts, a storm for the thank-you is 60 news posts in three days (was 75) and calm is 6 in 12 hours (was
+  8): the same December storms on the replayed log.

@@ -20,7 +20,10 @@ import {
 	pickPosts,
 	postClock,
 	postsToUpdate,
+	queueUpdates,
 	ruleOf,
+	updatesToSend,
+	worse,
 	updatePost,
 	type ChainChange,
 	type PassMemory,
@@ -318,6 +321,33 @@ describe('chain changes', () => {
 		]);
 	});
 
+	it('posts only rules going on or getting stricter', () => {
+		expect(worse(change('a', 'chains', 'WA', 'open'))).toBe(true);
+		expect(worse(change('a', 'chains', 'WA', 'required'))).toBe(true);
+		expect(worse(change('a', 'traction', 'WA', 'chains'))).toBe(false);
+		expect(worse(change('a', 'open', 'WA', 'traction'))).toBe(false);
+	});
+
+	it('keeps a refused update to try again, for a day, with the newest words', () => {
+		const post = (id: string, hoursAgo: number) =>
+			entry(id, hoursAgo, { kind: 'chains', dry: false, post: `p${hoursAgo}`, text: 'Chains.' });
+		const log = [post('White', 30), post('White', 5), post('Stevens', 3)];
+		expect(updatesToSend(log)).toEqual([]);
+		queueUpdates([change('White', 'open', 'WA', 'chains')], log, NOW);
+		expect(updatesToSend(log).map((e) => e.post)).toEqual(['p5', 'p30']);
+		// The first went up; the other was refused, and the pass has changed again since.
+		delete log[1].updateTries;
+		log[0].updateTries = 1;
+		expect(updatesToSend(log).map((e) => e.post)).toEqual(['p30']);
+		queueUpdates([change('White', 'traction', 'WA', 'open')], log, NOW + HOUR);
+		expect(updatesToSend(log).map((e) => e.post)).toEqual(['p5', 'p30']);
+		expect(log[0].text).toBe(
+			'🔄 Update Thu 11:00 AM: Traction tires advised on White Pass (I-90).\n\nChains.'
+		);
+		log[0].updateTries = 48;
+		expect(updatesToSend(log).map((e) => e.post)).toEqual(['p5']);
+	});
+
 	it("keeps the lines about a group post's other passes, one line a pass", () => {
 		const group = entry('chains:WA', 20, {
 			kind: 'chains',
@@ -537,8 +567,8 @@ describe('now and then: a storm thank-you and a weekly look', () => {
 		// Still busy: no thank-you yet.
 		const busy = [...storm, ...Array.from({ length: 6 }, (_, i) => news(i + 0.5))];
 		expect(stormThanks(busy, NOW, 10)).toBeNull();
-		// An ordinary winter week, 20 a day: not a big storm.
-		const ordinary = Array.from({ length: 60 }, (_, i) => news(13 + i * 1.2));
+		// An ordinary winter week, 17 a day: not a big storm.
+		const ordinary = Array.from({ length: 50 }, (_, i) => news(13 + i * 1.4));
 		expect(stormThanks(ordinary, NOW, 10)).toBeNull();
 		const thanked = { ...news(24 * 10), id: 'thanks:x', kind: 'thanks' as const };
 		expect(stormThanks([...storm, thanked], NOW, 10)).toBeNull();
