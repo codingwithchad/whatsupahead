@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
 	airportText,
@@ -23,7 +24,8 @@ import {
 	queueUpdates,
 	ruleOf,
 	updatesToSend,
-	worse,
+	ownPost,
+	QUIET_PASSES,
 	updatePost,
 	type ChainChange,
 	type PassMemory,
@@ -322,10 +324,25 @@ describe('chain changes', () => {
 	});
 
 	it('posts only rules going on or getting stricter', () => {
-		expect(worse(change('a', 'chains', 'WA', 'open'))).toBe(true);
-		expect(worse(change('a', 'chains', 'WA', 'required'))).toBe(true);
-		expect(worse(change('a', 'traction', 'WA', 'chains'))).toBe(false);
-		expect(worse(change('a', 'open', 'WA', 'traction'))).toBe(false);
+		expect(ownPost(change('a', 'chains', 'WA', 'open'))).toBe(true);
+		expect(ownPost(change('a', 'chains', 'WA', 'required'))).toBe(true);
+		expect(ownPost(change('a', 'traction', 'WA', 'chains'))).toBe(false);
+		expect(ownPost(change('a', 'open', 'WA', 'traction'))).toBe(false);
+	});
+
+	it('leaves out the passes few people open, in every kind of post, but still updates their earlier ones', () => {
+		expect(ownPost(change('luther', 'chains', 'CA'))).toBe(false);
+		expect(pickPosts([spot('luther', true, 'CA')], [], NOW)).toEqual([]);
+		const luther = entry('luther', 5, { kind: 'chains', dry: false, post: 'p1', text: 'Chains.' });
+		queueUpdates([change('luther', 'open', 'CA', 'chains')], [luther], NOW);
+		expect(updatesToSend([luther])).toHaveLength(1);
+		// Each is a real pass.
+		const files = readdirSync('data/passes', { recursive: true }).map(String);
+		for (const id of QUIET_PASSES)
+			expect(
+				files.some((f) => f.endsWith(`/${id}.json`)),
+				id
+			).toBe(true);
 	});
 
 	it('keeps a refused update to try again, for a day, with the newest words', () => {

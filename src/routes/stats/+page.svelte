@@ -263,7 +263,7 @@
 	<h2>Facebook posts</h2>
 	{@render about(
 		data.autopost.live
-			? 'The Page posts by itself, day and night: spots snowing now (at most 3 a day in each state), chain rules going on or getting stricter on a pass (at most one post an hour in each state; when they ease, the earlier posts about the pass get the update at their top, with no new post), snow on the way over the passes with the best time to cross (one a day in each state) and each morning the most new snow in each mountain area.'
+			? 'The Page posts by itself, day and night: spots snowing now (at most 3 a day in each state), chain rules going on or getting stricter on a pass (at most one post an hour in each state; when they ease, the earlier posts about the pass get the update at their top, with no new post), snow on the way over the passes with the best time to cross (one a day in each state) and each morning the most new snow in each mountain area. Passes few people open from a post are left out.'
 			: 'Dry run: no Facebook key yet, so these are what the Page would have posted.'
 	)}
 	{#snippet fbItem(e: (typeof data.autopost.entries)[number])}

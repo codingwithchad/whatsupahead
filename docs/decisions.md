@@ -876,3 +876,18 @@ stopped working.
   a day (it used to be dropped), and a "too often" answer stops the run's other edits until the next one.
 - With fewer posts, a storm for the thank-you is 60 news posts in three days (was 75) and calm is 6 in 12 hours (was
   8): the same December storms on the replayed log.
+
+## 2026-12-26: The Page leaves out the passes few people open
+
+- The owner's call: fewer posts, about the places people follow. Facebook gives our key no likes, comments or views for
+  a post, and only countries for followers, so this goes by visits: how often each pass page was opened from
+  December 13 to 26, against the posts naming it. A post about several passes links the state's list, so a pass mostly
+  in those is counted low.
+- Best: Fourth of July (17 visits a post), Lookout (15), Pine Creek (15), Siskiyou (13), then Stevens (5). By state:
+  Idaho 5 visits a post, Washington 3, Oregon and Utah 2, California 1.
+- 15 passes had 2 posts or more, fewer than 10 visits and less than one a post, and get no more snow, chain or
+  snow-on-the-way posts (`QUIET_PASSES`): Bennett, Big Bear, Big and Little Cottonwood, Brockway, Carson, Conway,
+  Horseshoe Bend, Luther, Manastash Ridge, Mores Creek, Sherwin, Targee, Willow Creek and Yuba. In a snow-on-the-way
+  post their place goes to the state's next pass. Blewett stayed: under one a post, but 25 visits.
+- Their pages, the passes list and the morning's most new snow don't change, and posts already up about them still get
+  their updates.

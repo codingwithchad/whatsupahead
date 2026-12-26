@@ -248,7 +248,9 @@ The three run on the same system, with the same developer API and the same limit
 - **What we do:** checks every half hour, day and night. Snow: only a spot snowing now with 3 inches or more today;
   in each state at most 3 posts a day, 2 hours apart (different states go out together); 10 a day in all; the same
   spot once in 3 days. Chains: a pass's chain rule going on or getting stricter (held half an hour), one post an hour
-  in each state with every pass that changed, 8 a day; a rule easing or lifted gets no post. Snow on the way: passes with 2 inches or more forecast at the summit in the
+  in each state with every pass that changed, 8 a day; a rule easing or lifted gets no post. The passes few
+  people open from a post (`QUIET_PASSES` in `src/lib/autopost.ts`) are left out of snow, chain and snow-on-the-way
+  posts. Snow on the way: passes with 2 inches or more forecast at the summit in the
   next day, one post a day in each state naming up to 4, each with when to cross and its link. Most new snow: each
   mountain area (`data/areas.json`) once a morning, 6 AM to noon there, one area each half hour, only when its
   snowiest ski area has 3 inches or more. When a pass's rule changes again within a week, its earlier posts are

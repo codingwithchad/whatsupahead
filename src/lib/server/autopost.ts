@@ -11,7 +11,7 @@ import {
 	pickPosts,
 	queueUpdates,
 	updatesToSend,
-	worse,
+	ownPost,
 	type ChainChange,
 	type PassMemory,
 	type PassOutlook,
@@ -288,7 +288,7 @@ async function chainNews(memory: Record<string, PassMemory>, now: number) {
 	);
 }
 
-/** Threads: a post a pass, or a reply under its earlier post when that is still up. Easing is only ever a reply. */
+/** Threads: a post a pass, or a reply under its earlier post when that is still up. The rest is only ever a reply. */
 const chainThread = (c: ChainChange): ThreadItem => ({
 	key: c.id,
 	kind: 'chains',
@@ -296,7 +296,7 @@ const chainThread = (c: ChainChange): ThreadItem => ({
 	text: chainText([c], SITE, 'th-chains'),
 	picture: `/og/search?place=${encodeURIComponent(c.place)}&shape=tall&news=chains`,
 	rule: c.to,
-	replyOnly: !worse(c)
+	replyOnly: !ownPost(c)
 });
 
 /** Chain rules that went on or got stricter, one post a state. */
@@ -616,8 +616,8 @@ async function tick() {
 	const memory = readMemory();
 	const key = pageKey();
 	const changes = await part('chains', () => chainNews(memory, now));
-	const eased = changes.filter((c) => !worse(c));
-	const chains = chainPosts(changes.filter(worse), log, now);
+	const updateOnly = changes.filter((c) => !ownPost(c));
+	const chains = chainPosts(changes.filter(ownPost), log, now);
 	const snow = await part('snow', () => snowPosts(log, now));
 	const sentSnow = await send(key, snow, now);
 	const sentChains = await send(key, chains, now);
@@ -652,7 +652,7 @@ async function tick() {
 	const threads: ThreadItem[] = [
 		...snow.flatMap((p, i) => (sentSnow[i].error ? [] : p.threads)),
 		...chains.flatMap((p, i) => (sentChains[i].error ? [] : p.threads)),
-		...eased.map(chainThread),
+		...updateOnly.map(chainThread),
 		...forecast.flatMap((p, i) => (sentForecastOk[i] ? p.threads : [])),
 		...airport.flatMap((p, i) => (sentAirport[i].error ? [] : p.threads)),
 		...home.flatMap((p, i) => (sentHome[i].error ? [] : p.threads)),
@@ -681,12 +681,15 @@ async function tick() {
 		},
 		now
 	).catch((err) => console.warn(`[threads] ${(err as Error).message}`));
-	// A chain change is posted once it went up (or would have, in a dry run); a failed one is tried again. Easing has
-	// no post of its own.
-	const news = [...eased, ...chains.filter((_, i) => !sentChains[i].error).flatMap((p) => p.group)];
+	// A chain change is posted once it went up (or would have, in a dry run); a failed one is tried again. Easing
+	// and the quiet passes have no post of their own.
+	const news = [
+		...updateOnly,
+		...chains.filter((_, i) => !sentChains[i].error).flatMap((p) => p.group)
+	];
 	for (const c of news) memory[c.id].posted = c.to;
 	// Someone may see Tuesday's "chains required" on Friday: the earlier posts about each pass get the change at their
-	// top. For easing that is the only place it is said, so a refused update is tried again.
+	// top. For those without a post that is the only place it is said, so a refused update is tried again.
 	if (key) queueUpdates(news, log, now);
 	const updates = key ? updatesToSend(log).length : 0;
 	if (key && updates) await sendUpdates(key, log);

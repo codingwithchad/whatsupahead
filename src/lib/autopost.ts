@@ -41,6 +41,30 @@ const ofKind = (log: PostEntry[], kind: PostKind) => log.filter((e) => kindOf(e)
 const linkWith = (href: string, ref?: string) =>
 	ref ? `${href}${href.includes('?') ? '&' : '?'}ref=${ref}` : href;
 
+/**
+ * Passes few people open from a post, so the Page leaves them out and gives the room to the ones they do: each had 2
+ * posts or more from December 13 to 26, 2026, fewer than 10 visits to its page and less than one a post (Lookout and
+ * Fourth of July had 15). Their pages stay as they are, and posts already up about them still get their updates. Look
+ * again now and then: a pass left out here can't earn its way back.
+ */
+export const QUIET_PASSES = new Set([
+	'bennett',
+	'big-bear',
+	'big-cottonwood',
+	'brockway',
+	'carson',
+	'conway',
+	'horseshoe-bend',
+	'little-cottonwood',
+	'luther',
+	'manastash-ridge',
+	'mores-creek',
+	'sherwin',
+	'targee',
+	'willow-creek',
+	'yuba'
+]);
+
 // ---- Snow falling now ----------------------------------------------------------------------------------------
 
 /** The Page should read like people watching the mountains, not a feed: a few posts a day for each state. */
@@ -76,6 +100,7 @@ export function pickPosts(spots: SnowingSpot[], all: PostEntry[], now: number): 
 		if (day.length + out.length >= MAX_PER_DAY) break;
 		const state = stateOf(s);
 		if (!s.now || !s.pictured || today(s) < POST_INCHES || posted.has(s.id)) continue;
+		if (s.kind === 'pass' && QUIET_PASSES.has(s.id)) continue;
 		if (busy(state) || out.some((o) => stateOf(o) === state)) continue;
 		out.push(s);
 	}
@@ -203,8 +228,9 @@ const LIFTED: Record<Rule, string> = {
 	traction: '',
 	open: ''
 };
-/** Rules going on or getting stricter get a post of their own; easing only updates the earlier posts. */
-export const worse = (c: ChainChange) => RULES.indexOf(c.to) < RULES.indexOf(c.from);
+const worse = (c: ChainChange) => RULES.indexOf(c.to) < RULES.indexOf(c.from);
+/** Rules going on or getting stricter get a post of their own; the rest only updates the earlier posts. */
+export const ownPost = (c: ChainChange) => worse(c) && !QUIET_PASSES.has(c.id);
 const sentence = (s: string) =>
 	s
 		.trim()
@@ -364,7 +390,7 @@ export function pickForecasts(
 	const busy = (state: string) =>
 		log.some((e) => e.state === state && now - e.at < (e.error ? SPACING : FORECAST_SPACING));
 	const snowy = outlooks
-		.filter((o) => o.inches >= FORECAST_INCHES)
+		.filter((o) => o.inches >= FORECAST_INCHES && !QUIET_PASSES.has(o.id))
 		.sort((a, b) => b.inches - a.inches || a.name.localeCompare(b.name));
 	const states = [...new Set(snowy.map((o) => o.state ?? o.id))].filter((s) => !busy(s));
 	return states.map((s) => snowy.filter((o) => (o.state ?? o.id) === s).slice(0, PASSES_PER_POST));
