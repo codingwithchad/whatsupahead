@@ -62,14 +62,28 @@ export function isCloudflare(address: string): boolean {
  * names the visitor, and is trusted only then (anyone reaching the app directly could send one).
  */
 export function visitorAddress(request: Request, connection: () => string): string {
+	const peer = peerAddress(request, connection);
+	const visitor = request.headers.get('cf-connecting-ip')?.trim();
+	return visitor && isIP(visitor) && isCloudflare(peer) ? visitor : peer;
+}
+
+/**
+ * The visitor's country as Cloudflare names it (CF-IPCountry: "US", "SG", "XX" when it can't tell), trusted only when
+ * the request came through Cloudflare. Undefined otherwise. Used to decide who gets the paid map service; never kept.
+ */
+export function visitorCountry(request: Request, connection: () => string): string | undefined {
+	const country = request.headers.get('cf-ipcountry')?.trim().toUpperCase();
+	return country && isCloudflare(peerAddress(request, connection)) ? country : undefined;
+}
+
+/** Whoever reached our own host's proxy: Cloudflare, or a visitor who came straight to the app. */
+function peerAddress(request: Request, connection: () => string): string {
 	const proxies = Math.max(1, Number(process.env.TRUSTED_PROXIES) || 1);
 	const list = (request.headers.get('x-forwarded-for') ?? '')
 		.split(',')
 		.map((s) => s.trim())
 		.filter(Boolean);
-	const peer = list.length >= proxies ? withoutPort(list[list.length - proxies]) : connection();
-	const visitor = request.headers.get('cf-connecting-ip')?.trim();
-	return visitor && isIP(visitor) && isCloudflare(peer) ? visitor : peer;
+	return list.length >= proxies ? withoutPort(list[list.length - proxies]) : connection();
 }
 
 /** Azure App Service writes "203.0.113.5:51234" (and "[2001:db8::1]:51234"); the port changes per connection. */

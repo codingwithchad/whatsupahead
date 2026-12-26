@@ -851,3 +851,16 @@ stopped working.
   The server writes it from that morning's forecasts and reports. No post without a full Saturday forecast or with more
   than one pass missing; it tries again each half hour until noon. Other holidays: add the day to `DRIVE_HOME_DAYS`
   and change the greeting.
+
+## 2026-12-26: Azure Maps is for people driving here, not crawlers
+
+- December's 900 routes and 900 weather calls ran out on the 26th, the first time. One crawler in Singapore made about
+  900 of the month's 1,440 drive page loads, nearly all since the 21st: about 20 an hour, day and night, ignoring
+  robots.txt. "Best time to cross" links carried the exact minutes until you leave, so there was a new address every
+  minute and it never ran out. It sent almost no page views, so the visitor counts on `/stats` were right.
+- Only the US and Canada (Cloudflare's CF-IPCountry) use Azure Maps now; everyone else gets the free services. A
+  request with no country isn't turned away, so the site keeps working the same if Cloudflare's proxy is ever off.
+- Each visitor also has a daily share (20 routes, 100 searches, 20 weather): the hourly one never stops a slow bot.
+- "Best time to cross" links are to the quarter hour and nofollow; the drive page puts the time back on the half hour.
+- Azure's Weather Along Route looks 120 minutes ahead; we had read it as hours, so 513 of the 900 calls were refused
+  and still counted. Drives that end later than that go straight to Open-Meteo.

@@ -5,6 +5,7 @@ import {
 	tooManyRequests,
 	visitorAddress,
 	visitorAllowed,
+	visitorCountry,
 	withoutPort
 } from './rateLimit';
 import { withVisitor } from './visitor';
@@ -27,6 +28,21 @@ describe('allow', () => {
 		allow('test-c', 1, 1000, 0);
 		expect(allow('test-c', 1, 1000, 1)).toBe(false);
 		expect(allow('test-d', 1, 1000, 1)).toBe(true);
+	});
+});
+
+describe('visitorCountry', () => {
+	it("believes Cloudflare's country only when the request came from Cloudflare", () => {
+		const from = (peer: string, country?: string) =>
+			visitorCountry(
+				new Request('http://x/', {
+					headers: { 'x-forwarded-for': peer, ...(country ? { 'cf-ipcountry': country } : {}) }
+				}),
+				() => '10.0.0.1'
+			);
+		expect(from('172.70.1.2:443', 'SG')).toBe('SG');
+		expect(from('172.70.1.2:443')).toBeUndefined();
+		expect(from('198.51.100.7:5555', 'US')).toBeUndefined();
 	});
 });
 

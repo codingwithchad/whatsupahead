@@ -221,8 +221,9 @@ The three run on the same system, with the same developer API and the same limit
 - **Key:** `AZURE_MAPS_KEY` (paid past small free monthly amounts).
 - **Their rules:** Microsoft's product terms; the bill is ours.
 - **What we do:** `src/lib/server/mapsBudget.ts` stops at 90% of each free monthly amount (1,000 routes, 5,000
-  searches, 1,000 weather calls) and falls back to the free services; `/stats` shows the month's count. Local
-  testing always runs without the key.
+  searches, 1,000 weather calls) and falls back to the free services; `/stats` shows the month's count. Only visitors in the US and Canada use it, each
+  at most 10 routes, 30 searches and 10 weather calls an hour, and 20, 100 and 20 a day. Weather along the way looks
+  120 minutes ahead at most, so longer drives use Open-Meteo. Local testing always runs without the key.
 
 ### US Census Bureau Gazetteer
 

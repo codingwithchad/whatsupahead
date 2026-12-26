@@ -5,7 +5,7 @@ import { startHistory } from './lib/server/history';
 import { startHealthChecks } from './lib/server/health';
 import { startIndexNow } from './lib/server/indexNow';
 import { startPassHistory } from './lib/server/passHistory';
-import { allow, tooManyRequests, visitorAddress } from './lib/server/rateLimit';
+import { allow, tooManyRequests, visitorAddress, visitorCountry } from './lib/server/rateLimit';
 import { withVisitor } from './lib/server/visitor';
 import { isPerson, NO_COUNT_COOKIE, recordSearch, startStats } from './lib/server/stats';
 import { dev } from '$app/env';
@@ -90,7 +90,11 @@ const LINK_PREVIEWERS =
 export const handle: Handle = async ({ event, resolve }) => {
 	const who = visitorAddress(event.request, event.getClientAddress);
 	// Everything this request starts (including data the page streams in later) knows whose it is.
-	return withVisitor(who, () => handleFor(who, event, resolve));
+	return withVisitor(
+		who,
+		() => handleFor(who, event, resolve),
+		visitorCountry(event.request, event.getClientAddress)
+	);
 };
 
 async function handleFor(

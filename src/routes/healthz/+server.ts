@@ -26,6 +26,8 @@ export const GET = ({ request }: { request: Request }) => {
 			forwarded_shape: (request.headers.get('x-forwarded-for') ?? '').replace(/[0-9a-f]+/gi, 'n'),
 			// Whether this request came through Cloudflare (it adds CF-Connecting-IP), to confirm the proxy is on.
 			cloudflare: request.headers.has('cf-connecting-ip'),
+			// Whether Cloudflare says which country a visitor is in (Azure Maps is only for the US and Canada).
+			cloudflare_country: request.headers.has('cf-ipcountry'),
 			cached_picture_mb: Math.round(cacheBytes() / 1048576),
 			// Whether each key is set (never the key itself). Without them some cameras and reports show as offline.
 			keys: {

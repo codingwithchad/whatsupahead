@@ -25,6 +25,10 @@
 	// Later slots are on the clock's hour; the forecast may be a few minutes older than this page, so round to the
 	// half hour (6:00, not 5:59).
 	const leaveAt = (minutes: number) => Math.round((now + minutes * 60_000) / 1_800_000) * 1_800_000;
+	// The minutes a slot's link asks for, to the quarter hour: exact minutes made a new address every minute, and a
+	// crawler followed them for days.
+	const linkMinutes = (minutes: number) =>
+		minutes === 0 ? 0 : Math.round((leaveAt(minutes) - now) / 900_000) * 15;
 	let open = $state(false);
 	const when = (ms: number) => clockWithDay(ms, now, tz);
 	/** "5a", "12p": a slot's hour. */
@@ -95,7 +99,8 @@
 					{#if link}
 						<a
 							class="slot slot-{s.level}"
-							href={link(s.leaveIn)}
+							href={link(linkMinutes(s.leaveIn))}
+							rel="nofollow"
 							onclick={() => (open = false)}
 							aria-current={s.leaveIn === chosen ? 'true' : undefined}
 							aria-label="Leave {s.leaveIn === 0

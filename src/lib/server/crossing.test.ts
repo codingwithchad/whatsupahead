@@ -5,6 +5,7 @@ import {
 	crossingTimes,
 	leaveAdvice,
 	leaveTimes,
+	onTheHalfHour,
 	type LeaveAdvice
 } from './crossing';
 
@@ -164,6 +165,24 @@ describe('leaveAdvice', () => {
 	it('no snow: nothing to dodge, but says when it is freezing', () => {
 		expect(leaveAdvice(forecast([]), 60, NIGHT)).toMatchObject({ snowFrom: null, freezing: true });
 		expect(leaveAdvice(forecast([], 40), 60, NIGHT).freezing).toBe(false);
+	});
+});
+
+describe('onTheHalfHour', () => {
+	it('puts every quarter-hour link back on the hour that was tapped', () => {
+		for (let m = 0; m < 60; m++) {
+			const now = Date.UTC(2026, 11, 26, 20, m);
+			for (const exact of leaveTimes(now).slice(1)) {
+				const link = Math.round(exact / 15) * 15;
+				if (link) expect(onTheHalfHour(link, now)).toBe(exact);
+			}
+		}
+	});
+
+	it('leaves now, and times not near a half hour, alone', () => {
+		const now = Date.UTC(2026, 11, 26, 20, 0);
+		expect(onTheHalfHour(0, now)).toBe(0);
+		expect(onTheHalfHour(45, now)).toBe(45);
 	});
 });
 

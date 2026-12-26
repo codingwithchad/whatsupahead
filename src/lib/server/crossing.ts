@@ -71,6 +71,17 @@ export function leaveTimes(now: number): number[] {
 }
 
 /**
+ * "Best time to cross" links ask for a leave time to the quarter hour, up to 8 minutes off the hour tapped: put it
+ * back on the clock's half hour, so 3 PM reads 3:00 and not 3:07. Other times stay as asked.
+ */
+export function onTheHalfHour(leaveIn: number, now: number): number {
+	if (!leaveIn) return 0;
+	const at = Math.round((now + leaveIn * 60_000) / (2 * QUARTER)) * 2 * QUARTER;
+	const minutes = Math.round((at - now) / 60_000);
+	return minutes > 0 && Math.abs(minutes - leaveIn) <= 8 ? minutes : leaveIn;
+}
+
+/**
  * The snow a crossing in the next day would meet, and when to leave to miss it. Open-Meteo's snowfall at each hour
  * is what falls in the hour before it, so an hour with snow means snow from an hour before its time until it. A dry
  * hour between two snowy ones doesn't end the storm.

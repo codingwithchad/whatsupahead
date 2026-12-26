@@ -3,7 +3,7 @@ import type { LatLon } from '../route';
 import { COVERAGE, REGIONS } from '../regions';
 import { takeMapsRequest, type MapsKind } from './mapsBudget';
 import { allow } from './rateLimit';
-import { currentVisitor } from './visitor';
+import { currentCountry, currentVisitor } from './visitor';
 import type { DrivingRoute } from './routing';
 import type { Suggestion } from './photon';
 import type { AzureWaypoint } from '../routeWeather';
@@ -26,10 +26,21 @@ export const azureMapsKey = () => process.env.AZURE_MAPS_KEY?.trim() || '';
  * searches; past this the free services answer for that visitor, so one bot can't use up the day's allowance.
  */
 const PER_VISITOR_HOUR: Record<MapsKind, number> = { route: 10, search: 30, weather: 10 };
+/** And in a day: a bot that keeps a slow, steady pace stays under the hourly numbers. */
+const PER_VISITOR_DAY: Record<MapsKind, number> = { route: 20, search: 100, weather: 20 };
+/**
+ * Where the people driving these roads are. Anyone elsewhere gets the free services: in December 2026 one crawler in
+ * Singapore used most of a month's routes and weather. An unknown country (not through Cloudflare) isn't turned away.
+ */
+const COUNTRIES = ['US', 'CA'];
 
 function spend(kind: MapsKind): boolean {
+	const country = currentCountry();
+	if (country && !COUNTRIES.includes(country)) return false;
 	const who = currentVisitor();
 	if (who && !allow(`azure-maps:${kind}:${who}`, PER_VISITOR_HOUR[kind], 3600_000)) return false;
+	if (who && !allow(`azure-maps-day:${kind}:${who}`, PER_VISITOR_DAY[kind], 86_400_000))
+		return false;
 	return allow(`upstream:azure-maps:${kind}`, 30) && takeMapsRequest(kind);
 }
 
@@ -51,14 +62,17 @@ async function get<T>(path: string, params: Record<string, string>): Promise<T> 
 	return (await res.json()) as T;
 }
 
+/** Azure's Weather Along Route looks 120 minutes ahead (not hours); one stop past that and it refuses the drive. */
+export const AZURE_WEATHER_MINUTES = 120;
+
 /**
  * The weather at each point when you get there: one request for the whole drive. Each stop is a point and the
- * minutes from now until you reach it (Azure allows up to 60 points and 120 hours).
+ * minutes from now until you reach it (up to 60 points, all within AZURE_WEATHER_MINUTES).
  */
 export async function azureWeatherAlongRoute(
 	stops: { lat: number; lon: number; minutesIn: number }[]
 ): Promise<AzureWaypoint[]> {
-	if (!spend('weather')) throw new Error('daily allowance used');
+	if (!spend('weather')) throw new Error('not spending the allowance');
 	const body = await get<{ waypoints?: AzureWaypoint[] }>('/weather/route/json', {
 		'api-version': '1.1',
 		query: stops
@@ -78,7 +92,7 @@ interface AzureRoute {
 
 /** Driving route through the stops in order, timed with current traffic. */
 export async function azureRoute(stops: Point[]): Promise<DrivingRoute> {
-	if (!spend('route')) throw new Error('daily allowance used');
+	if (!spend('route')) throw new Error('not spending the allowance');
 	const body = await get<{ routes?: AzureRoute[] }>('/route/directions/json', {
 		query: stops.map((p) => `${p.lat},${p.lon}`).join(':'),
 		travelMode: 'car',
@@ -144,7 +158,7 @@ export function toSuggestion(r: AzureResult): Suggestion | null {
 export async function azureSearch(query: string, limit = 5, typing = false): Promise<Suggestion[]> {
 	const q = query.trim().slice(0, 120);
 	if (q.length < 2) return [];
-	if (!spend('search')) throw new Error('daily allowance used');
+	if (!spend('search')) throw new Error('not spending the allowance');
 	const body = await get<{ results?: AzureResult[] }>('/search/fuzzy/json', {
 		query: q,
 		countrySet: 'US',

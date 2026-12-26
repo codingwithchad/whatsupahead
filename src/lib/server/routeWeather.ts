@@ -5,13 +5,13 @@ import {
 	type RouteStop,
 	type RouteWeather
 } from '../routeWeather';
-import { azureMapsKey, azureWeatherAlongRoute } from './azureMaps';
+import { AZURE_WEATHER_MINUTES, azureMapsKey, azureWeatherAlongRoute } from './azureMaps';
 import { cached } from './cache';
 import { forecastAt } from './openMeteo';
 
 /**
  * The weather at each stop for the time you'll be there. Azure Maps' Weather Along Route when it is set up (one
- * request for the whole drive), otherwise Open-Meteo's free hourly forecast. Null when neither answers, so the
+ * request for the whole drive) and you arrive within its two hours, otherwise Open-Meteo's free hourly forecast. Null when neither answers, so the
  * trip page just leaves it out.
  */
 export async function weatherOnTheWay(
@@ -26,7 +26,8 @@ export async function weatherOnTheWay(
 		.join(';')}`;
 	try {
 		return await cached(key, 10 * 60 * 1000, async () => {
-			if (azureMapsKey() && !free) {
+			const soon = stops.every((s) => Math.round(s.minutesIn) <= AZURE_WEATHER_MINUTES);
+			if (azureMapsKey() && !free && soon) {
 				try {
 					const points = await azureWeatherAlongRoute(stops);
 					return { source: 'Azure Maps', stops: stops.map((s, i) => fromAzure(s, points[i])) };
